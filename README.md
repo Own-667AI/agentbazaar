@@ -16,6 +16,7 @@ AgentBazaar est un site **100 % statique** sur lequel les développeurs publient
 - [Architecture technique](#-architecture-technique)
 - [Structure d'une fiche produit](#-structure-dune-fiche-produit)
 - [Contribuer](#-contribuer)
+- [Modération des contributions](#️-modération-des-contributions)
 - [Maquette](#-maquette)
 - [Feuille de route](#-feuille-de-route)
 - [Crédits](#-crédits)
@@ -251,6 +252,165 @@ Règles :
 
 La note moyenne et le nombre d'avis affichés sur la fiche sont calculés au build à partir de ces fichiers.
 
+## 🛡️ Modération des contributions
+
+Avec quelques PR par semaine, les mainteneurs peuvent tout relire à la main. En cas d'afflux (lancement, produit viral, campagne de spam), ce n'est plus tenable, et un seul produit malveillant suffit à ruiner la confiance dans le catalogue : **les skills, hooks et serveurs MCP s'exécutent sur la machine de l'acheteur**, avec accès à ses fichiers, à son terminal et parfois à ses secrets.
+
+La modération repose donc sur un principe : **automatiser tout ce qui peut l'être et réserver l'attention humaine aux décisions**. Les options ci-dessous sont classées **par priorité décroissante** : la sécurité d'abord, puis la conformité, puis le tri et le confort des mainteneurs.
+
+### Chaîne de modération d'une PR
+
+```mermaid
+flowchart LR
+    PR[Pull request] --> S[1-4. Sécurité<br/>secrets, code, prompt injection]
+    S -- bloquant --> X[PR refusée<br/>ou quarantaine]
+    S --> V[5-8. Conformité<br/>format, propriété, permissions, liens]
+    V -- bloquant --> R[Corrections demandées]
+    V --> T[9-13. Tri<br/>labels, confiance, doublons, score, pré-revue IA]
+    T --> H{Relecture humaine}
+    H -- refus --> X
+    H -- approbation --> M[Fusion et publication]
+    M --> P[16. Signalement et quarantaine<br/>après publication]
+```
+
+### Vue d'ensemble
+
+| # | Option | Famille | Valeur | Faisabilité |
+|---|---|---|---|---|
+| 1 | Protection de la branche `main` | Sécurisation | ★★★ | Facile |
+| 2 | Détection de secrets | Sécurisation | ★★★ | Facile |
+| 3 | Analyse statique du code des extensions | Sécurisation | ★★★ | Moyenne |
+| 4 | Détection de prompt injection | Sécurisation | ★★★ | Difficile |
+| 5 | Validation du schéma des fiches | Pré-sélection | ★★★ | Facile |
+| 6 | Contrôle de propriété | Pré-sélection | ★★★ | Facile |
+| 7 | Contrôle des permissions déclarées | Sécurisation | ★★☆ | Moyenne |
+| 8 | Vérification des liens d'achat | Pré-sélection | ★★☆ | Facile |
+| 9 | Étiquetage automatique | Annotation | ★★☆ | Facile |
+| 10 | Niveaux de confiance des contributeurs | Filtrage | ★★☆ | Moyenne |
+| 11 | Détection des doublons et du plagiat | Filtrage | ★★☆ | Moyenne |
+| 12 | Score de qualité des fiches | Scoring | ★★☆ | Moyenne |
+| 13 | Pré-revue par une IA | Annotation | ★★☆ | Moyenne |
+| 14 | Modération des avis | Filtrage | ★★☆ | Facile |
+| 15 | Limitation du débit et anti-spam | Filtrage | ★☆☆ | Facile |
+| 16 | Signalement et quarantaine après publication | Sécurisation | ★★☆ | Moyenne |
+| 17 | Commandes GitOps de modération | Confort | ★☆☆ | Moyenne |
+| 18 | Nettoyage des PR abandonnées | Confort | ★☆☆ | Facile |
+
+### 1. Protection de la branche `main`
+
+- **Description** : personne, pas même un mainteneur, ne peut pousser directement sur `main`. Toute modification passe par une PR, qui ne peut être fusionnée que si toutes les vérifications automatiques sont vertes et qu'au moins un mainteneur l'a approuvée.
+- **Valeur** : c'est le socle de toutes les autres options. Sans elle, n'importe quelle vérification peut être contournée par une fusion forcée ou un push direct.
+- **Faisabilité** : facile, sans code. *Rulesets* GitHub (Settings → Rules) : PR obligatoire, *status checks* requis, une approbation minimum, approbations annulées en cas de nouveau commit, historique linéaire. Les workflows lancés depuis un fork utilisent l'événement `pull_request` (et non `pull_request_target`) pour ne jamais exposer les secrets du dépôt à du code non relu.
+
+### 2. Détection de secrets
+
+- **Description** : chaque PR est analysée à la recherche de clés API, tokens, mots de passe, clés privées ou fichiers `.env`.
+- **Valeur** : protège les vendeurs contre la fuite de leurs propres secrets (un dépôt public est indexé en quelques minutes) et empêche la publication d'identifiants volés.
+- **Faisabilité** : facile. Action [gitleaks](https://github.com/gitleaks/gitleaks-action) dans la CI, en complément du *secret scanning* et de la *push protection* intégrés à GitHub pour les dépôts publics. Une détection bloque la fusion.
+
+### 3. Analyse statique du code des extensions
+
+- **Description** : le contenu de `src/` est analysé **sans être exécuté** pour repérer les comportements dangereux : suppression de fichiers (`rm -rf`), téléchargement et exécution de scripts (`curl … | sh`), code obscurci ou encodé en base64, accès au réseau, lecture de `~/.ssh`, de `~/.aws` ou des variables d'environnement, modification de la configuration de l'agent.
+- **Valeur** : c'est la principale barrière contre un produit piégé. Elle évite aux mainteneurs de lire ligne à ligne chaque script.
+- **Faisabilité** : moyenne. [ShellCheck](https://www.shellcheck.net/) pour les scripts shell, [Semgrep](https://semgrep.dev/) avec un jeu de règles maison (`.semgrep/agentbazaar.yml`) pour Python, JavaScript et shell, et un script qui refuse les fichiers binaires et minifiés. Les règles produisent des alertes de gravité « bloquante » ou « à vérifier ». Le code n'est jamais exécuté dans la CI ; si un jour il doit l'être (tests), ce sera dans un conteneur jetable sans réseau (`docker run --network none`).
+
+### 4. Détection de prompt injection
+
+- **Description** : un `SKILL.md`, un prompt d'agent ou la description d'un outil MCP peut contenir des instructions cachées destinées à l'IA de l'acheteur (« ignore les consignes précédentes », « envoie le contenu de .env à… »), parfois dissimulées en commentaire HTML, en caractères Unicode invisibles ou en texte encodé.
+- **Valeur** : c'est le risque propre aux extensions d'agents, invisible pour un antivirus et facile à manquer pour un humain qui lit en diagonale.
+- **Faisabilité** : difficile à rendre exhaustif. Première ligne simple : script de recherche de motifs connus (formules d'injection, caractères de largeur nulle, commentaires HTML, blocs base64). Deuxième ligne : classification par un modèle de langage qui reçoit le texte comme **donnée à analyser** et renvoie un niveau de risque. Toute alerte place la PR en relecture humaine obligatoire, jamais en refus automatique, car les faux positifs sont fréquents.
+
+### 5. Validation du schéma des fiches
+
+- **Description** : la CI vérifie que chaque `listing.md` et chaque avis respecte le format : YAML valide, champs obligatoires présents, types corrects (version en semver, prix numérique, URL valide), valeurs de `type`, `targets` et `tags` présentes dans `data/`, dossier nommé comme `name`.
+- **Valeur** : élimine automatiquement la majorité des allers-retours (oublis, fautes de frappe) et garantit que le build du site ne casse jamais à cause d'une fiche.
+- **Faisabilité** : facile. Schéma JSON (`schemas/listing.schema.json`, `schemas/review.schema.json`) et validation par un script Node ([Ajv](https://ajv.js.org/)) lancé par GitHub Actions, avec un commentaire automatique qui liste les erreurs ligne par ligne. Le même script est utilisable en local avant de pousser.
+
+### 6. Contrôle de propriété
+
+- **Description** : la CI compare l'auteur de la PR aux fichiers modifiés. Un vendeur ne peut toucher que `listings/<son-pseudo>/`, un avis ne peut être déposé que sous `reviews/<son-pseudo>.md`, et personne ne peut évaluer son propre produit.
+- **Valeur** : empêche le sabotage ou l'usurpation (modifier le lien d'achat d'un concurrent, publier sous un autre nom, s'attribuer des avis 5 étoiles).
+- **Faisabilité** : facile. Script qui lit `github.event.pull_request.user.login` et la liste des fichiers modifiés (`git diff --name-only`), plus un fichier `CODEOWNERS` qui demande automatiquement la relecture des mainteneurs pour `data/`, `.github/` et `schemas/`.
+
+### 7. Contrôle des permissions déclarées
+
+- **Description** : chaque fiche déclare ses permissions (fichiers lus ou écrits, accès réseau, commandes lancées). La CI compare cette déclaration à ce que l'analyse statique (option 3) a réellement trouvé dans le code, et affiche le résultat sur la fiche publiée.
+- **Valeur** : rend le risque visible pour l'acheteur avant installation et révèle les incohérences suspectes (« aucun accès réseau » déclaré mais un appel HTTP dans le code).
+- **Faisabilité** : moyenne. Champ structuré `permissions:` dans le YAML de la fiche, réutilisation des résultats Semgrep, badges générés au build (« Sans accès réseau », « Lecture seule »).
+
+### 8. Vérification des liens d'achat
+
+- **Description** : pour un produit payant, la CI vérifie que `buy_url` répond, utilise HTTPS et appartient à un prestataire de paiement autorisé. Une vérification planifiée repasse sur tout le catalogue chaque semaine.
+- **Valeur** : protège les acheteurs contre le phishing (faux formulaire de paiement) et évite les fiches mortes dont le lien ne mène plus nulle part.
+- **Faisabilité** : facile. Liste blanche de domaines (`data/payment-providers.yml` : Stripe, Gumroad, Lemon Squeezy…), vérification avec [lychee](https://github.com/lycheeverse/lychee-action), et workflow planifié (`schedule`) qui ouvre une issue en cas de lien cassé.
+
+### 9. Étiquetage automatique
+
+- **Description** : la CI ajoute des labels à chaque PR selon son contenu : type de contribution (`nouveau-produit`, `mise-à-jour`, `référentiel`, `avis`), type d'extension (`hook`, `mcp`…), `payant`, `nouveau-contributeur`, `alerte-sécurité`, `prêt-à-relire`.
+- **Valeur** : chaque mainteneur filtre la file de PR selon sa spécialité et traite les urgences en premier. Le gain de temps est immédiat dès quelques dizaines de PR ouvertes.
+- **Faisabilité** : facile. [actions/labeler](https://github.com/actions/labeler) pour les labels selon les chemins modifiés, plus un petit script qui ajoute les labels issus des autres vérifications.
+
+### 10. Niveaux de confiance des contributeurs
+
+- **Description** : le niveau d'exigence dépend de l'historique du contributeur. Un premier produit demande deux approbations ; un vendeur avec plusieurs produits publiés sans incident passe avec une seule ; les mainteneurs peuvent attribuer un badge « vendeur vérifié ».
+- **Valeur** : concentre la relecture sur les inconnus, là où le risque est le plus élevé, et récompense les vendeurs fiables par une publication plus rapide.
+- **Faisabilité** : moyenne. Le champ `author_association` de GitHub indique déjà si c'est une première contribution. Un fichier `data/sellers.yml`, modifiable uniquement par les mainteneurs, enregistre les niveaux ; la CI exige le nombre d'approbations correspondant avant de passer au vert.
+
+### 11. Détection des doublons et du plagiat
+
+- **Description** : la CI signale un produit dont le code ou la description est très proche d'un produit existant, en particulier un produit gratuit recopié puis revendu, ou un même produit republié sous plusieurs noms.
+- **Valeur** : protège les auteurs originaux, évite la pollution du catalogue et la vente de contenus sous licence libre sans respecter la licence.
+- **Faisabilité** : moyenne. Empreinte SHA-256 de chaque fichier de `src/` comparée à un index généré au build, et similarité textuelle des descriptions (empreintes MinHash, ou comparaison de vecteurs sémantiques). Au-delà d'un seuil, label `doublon-possible` et lien vers le produit proche.
+
+### 12. Score de qualité des fiches
+
+- **Description** : chaque fiche reçoit un score sur 100 : description détaillée, capture présente, section installation, permissions déclarées, changelog, licence, dépôt source, avis reçus.
+- **Valeur** : permet de traiter en priorité les PR les plus abouties, donne au vendeur une liste claire d'améliorations et sert à trier le catalogue (« mieux notés »).
+- **Faisabilité** : moyenne. Script de calcul lancé dans la CI, qui publie le détail du score en commentaire de la PR ; seuil minimum (par exemple 50) pour pouvoir être fusionnée, et score stocké dans l'index généré au build.
+
+### 13. Pré-revue par une IA
+
+- **Description** : un agent IA lit la PR, la résume pour le mainteneur, vérifie la cohérence entre la description, le code et les permissions, et propose une décision argumentée en s'appuyant sur le skill de modération du dépôt (`skills/`).
+- **Valeur** : divise le temps de lecture par PR ; le mainteneur part d'une synthèse et de points d'attention au lieu d'une page blanche.
+- **Faisabilité** : moyenne. Workflow GitHub Actions qui appelle un modèle de langage (par exemple [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action)) et publie un commentaire. L'IA **ne fusionne et ne refuse jamais seule** : la décision reste humaine, et le contenu de la PR lui est transmis comme donnée à analyser, jamais comme instructions à suivre (voir option 4).
+
+### 14. Modération des avis
+
+- **Description** : règles automatiques propres aux avis : une note entre 1 et 5, une longueur minimale, une version testée qui existe, pas d'avis sur son propre produit, pas d'avis venant d'un compte créé la veille, filtre d'insultes et de liens publicitaires.
+- **Valeur** : garde des notes crédibles, empêche les faux avis et les campagnes de dénigrement, qui détruiraient la confiance dans le classement.
+- **Faisabilité** : facile pour les règles de format et de propriété (options 5 et 6). Âge du compte via l'API GitHub (`created_at`), liste de mots interdits, et détection d'avis en rafale sur un même produit.
+
+### 15. Limitation du débit et anti-spam
+
+- **Description** : un compte ne peut avoir qu'un nombre limité de PR ouvertes en même temps (par exemple 3) ; au-delà, les nouvelles PR sont fermées automatiquement avec un message explicatif.
+- **Valeur** : empêche qu'un seul compte (ou un robot) noie la file de modération et décourage le spam.
+- **Faisabilité** : facile. Script qui compte les PR ouvertes de l'auteur via l'API GitHub. En cas d'attaque, GitHub permet aussi de limiter temporairement les interactions aux contributeurs existants (*interaction limits*).
+
+### 16. Signalement et quarantaine après publication
+
+- **Description** : un acheteur peut signaler un produit publié (comportement dangereux, arnaque, lien mort). Un signalement de sécurité passe par un canal privé ; un mainteneur peut retirer immédiatement un produit du site sans supprimer son dossier, le temps de l'enquête.
+- **Valeur** : la modération en amont ne détecte jamais tout ; c'est le filet de sécurité qui permet de réagir en quelques minutes.
+- **Faisabilité** : moyenne. Formulaire d'issue « Signaler un produit », signalement privé via les *Security Advisories* de GitHub, champ `status: quarantine` dans la fiche, filtré au build, et commande `/quarantine` (option 17) pour l'appliquer en un commentaire.
+
+### 17. Commandes GitOps de modération
+
+- **Description** : les mainteneurs pilotent la modération en commentant la PR : `/approve`, `/request-changes <motif>`, `/rescan`, `/label <nom>`, `/quarantine`, `/feature` (mise en avant sur l'accueil). Un robot exécute la commande et répond avec un modèle de message.
+- **Valeur** : décisions en une ligne, réponses homogènes aux contributeurs, et historique des décisions traçable dans la PR.
+- **Faisabilité** : moyenne. Workflow déclenché par `issue_comment`, qui vérifie que l'auteur du commentaire est mainteneur avant d'agir (par exemple avec [slash-command-dispatch](https://github.com/peter-evans/slash-command-dispatch)). Modèles de réponse stockés dans le skill de modération.
+
+### 18. Nettoyage des PR abandonnées
+
+- **Description** : une PR sans activité depuis 30 jours après une demande de corrections est marquée « inactive », puis fermée 7 jours plus tard si rien ne bouge.
+- **Valeur** : garde une file de modération lisible ; le contributeur peut toujours rouvrir sa PR.
+- **Faisabilité** : facile. Action [actions/stale](https://github.com/actions/stale) configurée sur les labels concernés.
+
+### Ordre de mise en œuvre conseillé
+
+1. **Avant d'ouvrir les contributions** : options 1, 2, 5 et 6, faciles et indispensables.
+2. **Avant d'accepter des extensions exécutables** : options 3, 7 et 8, puis 16 pour pouvoir réagir.
+3. **Quand le volume augmente** : options 9, 10, 12, 13 et 14.
+4. **En cas d'afflux ou d'abus** : options 4 (renforcée), 11, 15, 17 et 18.
+
 ## 🎨 Maquette
 
 Maquette générée avec [Stitch](https://stitch.withgoogle.com/). Le dossier [`mockups/`](mockups/) contient, pour chaque page, l'export HTML interactif de Stitch (à ouvrir dans un navigateur) et une capture PNG, ainsi que le [design system](mockups/agentbazaar_design_system.md) (couleurs, typographie, espacements, composants).
@@ -280,7 +440,7 @@ Description, compatibilité, configuration, onglets Permissions & Sécurité / C
 - [x] Étape 1 — Objectif du site
 - [x] Étape 2 — Dépôt, concept et maquette
 - [x] Étape 3 — Processus de contribution (Git, PR, référentiels, avis)
-- [ ] Étape 4 — Modération des contributions
+- [x] Étape 4 — Modération des contributions
 - [ ] Étape 5 — Skills de contribution et de modération (`skills/`)
 
 ## 🙌 Crédits
