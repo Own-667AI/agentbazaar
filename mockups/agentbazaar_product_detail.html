@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pg-schema-guard — AgentBazaar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'noir-minuit': '#0B0B0C',
+        'blanc-pur': '#FFFFFF',
+        'vert-citron': '#C6F432',
+        'primary': '#C6F432',
+        'on-primary': '#0B0B0C',
+        'primary-container': '#D4F762',
+        'on-primary-container': '#0B0B0C',
+        'secondary': '#FFFFFF',
+        'on-secondary': '#0B0B0C',
+        'secondary-container': '#27272A',
+        'on-secondary-container': '#FFFFFF',
+        'tertiary': '#C6F432',
+        'on-tertiary': '#0B0B0C',
+        'tertiary-container': '#283500',
+        'on-tertiary-container': '#C6F432',
+        'success': '#C6F432',
+        'on-success': '#0B0B0C',
+        'success-container': '#1F260B',
+        'on-success-container': '#C6F432',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F59E0B',
+        'on-warning': '#0B0B0C',
+        'info': '#FFFFFF',
+        'on-info': '#0B0B0C',
+        'background': '#0B0B0C',
+        'on-background': '#FFFFFF',
+        'surface': '#0B0B0C',
+        'surface-dim': '#0B0B0C',
+        'surface-bright': '#28282C',
+        'surface-container-lowest': '#070708',
+        'surface-container-low': '#121214',
+        'surface-container': '#161618',
+        'surface-container-high': '#1E1E21',
+        'surface-container-highest': '#28282C',
+        'on-surface': '#FFFFFF',
+        'surface-variant': '#27272A',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#929091',
+        'outline-variant': '#27272A',
+        'inverse-surface': '#FFFFFF',
+        'inverse-on-surface': '#0B0B0C',
+        'inverse-primary': '#506600',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="../home/Home.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <span class="w-8 h-8 rounded bg-secondary-container border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">AgentBazaar</span>
+            <span data-design-text-token="mono-sm" class="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">v1.0</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+            <a href="../home/Home.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Explore</span>
+            </a>
+            <a href="../catalog/Catalog.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Catalog</span>
+            </a>
+            <a href="../home/Home.html#categories" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Categories</span>
+            </a>
+            <a href="../home/Home.html#security" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Security</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Publish Extension</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 mb-6">
+        <a href="../catalog/Catalog.html" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant hover:text-primary">Catalog</a>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">/</span>
+        <a href="../catalog/Catalog.html" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant hover:text-primary">MCP Servers</a>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">/</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">pg-schema-guard</span>
+      </nav>
+
+      <!-- Two-Column Product Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Main Content -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+          <!-- Product Header Card -->
+          <section class="p-6 rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-lg bg-secondary-container border border-outline-variant flex items-center justify-center text-primary shrink-0">
+                  <span class="material-symbols-outlined text-[26px]" aria-hidden="true">dns</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">pg-schema-guard</h1>
+                    <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">MCP Server</span>
+                  </div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Published by @kuroda-dev · Updated 2 days ago</p>
+                </div>
+              </div>
+
+              <!-- Security Badges -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-success-container text-on-success-container border border-outline-variant">
+                  <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">verified_user</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">CI scanned</span>
+                </span>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-success-container text-on-success-container border border-outline-variant">
+                  <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">fact_check</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Reviewed</span>
+                </span>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Validates SQL migrations against live or shadow Postgres schemas before your coding agent applies destructive DDL, preventing accidental table drops and lock timeouts.
+            </p>
+
+            <!-- Compatibility Badges -->
+            <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mr-1">Compatible with:</span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface border border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Claude Code &gt;=1.4</span>
+              </span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface border border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Cursor &gt;=0.45</span>
+              </span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface border border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Windsurf</span>
+              </span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface border border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Codex CLI</span>
+              </span>
+            </div>
+          </section>
+
+          <!-- Product Tabs -->
+          <div class="flex flex-col gap-4">
+            <div role="tablist" aria-label="Extension details" class="flex items-center gap-2 border-b border-outline-variant">
+              <button type="button" role="tab" aria-selected="true" data-tab="overview" class="tab-btn px-4 py-2.5 font-label text-label-lg text-primary border-b-2 border-primary">
+                <span data-design-text-token="label-lg">Overview</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-tab="security" class="tab-btn px-4 py-2.5 font-label text-label-lg text-on-surface-variant hover:text-on-surface">
+                <span data-design-text-token="label-lg">Permissions &amp; Security</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-tab="changelog" class="tab-btn px-4 py-2.5 font-label text-label-lg text-on-surface-variant hover:text-on-surface">
+                <span data-design-text-token="label-lg">Changelog</span>
+              </button>
+            </div>
+
+            <!-- Tab Panel: Overview -->
+            <section id="panel-overview" role="tabpanel" class="flex flex-col gap-6 p-6 rounded-lg bg-surface-container border border-outline-variant">
+              <div class="flex flex-col gap-3">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Why pg-schema-guard</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
+                  When AI agents write Prisma, Drizzle, or raw SQL migrations, they rarely check table row counts or lock acquisition behavior. pg-schema-guard exposes a read-only MCP toolset that runs EXPLAIN and lock-impact checks before any migration executes.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">MCP configuration</h3>
+                  <button id="copy-config-btn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Copy MCP configuration" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-primary hover:border-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                    <span id="copy-config-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm">Copy</span>
+                  </button>
+                </div>
+                <pre class="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface overflow-x-auto"><code>{
+  &#34;mcpServers&#34;: {
+    &#34;pg-schema-guard&#34;: {
+      &#34;command&#34;: &#34;npx&#34;,
+      &#34;args&#34;: [&#34;-y&#34;, &#34;@kuroda-dev/pg-schema-guard@2.4.1&#34;],
+      &#34;env&#34;: {
+        &#34;PG_READONLY_URL&#34;: &#34;${DATABASE_URL}&#34;
+      }
+    }
+  }
+}</code></pre>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Included tools</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">inspect_schema_diff</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Detects destructive DROP/ALTER operations.</span>
+                  </li>
+                  <li class="p-3 rounded bg-surface-container-low border border-outline-variant flex flex-col gap-1">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">estimate_lock_risk</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Flags ACCESS EXCLUSIVE locks on large tables.</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Tab Panel: Security (hidden by default) -->
+            <section id="panel-security" role="tabpanel" class="hidden flex flex-col gap-4 p-6 rounded-lg bg-surface-container border border-outline-variant">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">CI Scan &amp; Peer Review Report</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Scanned automatically on 2026-11-29T14:22:00Z. Zero outbound network calls detected; enforces read-only Postgres transactions.
+              </p>
+              <div class="p-4 rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface-variant">
+                sha256: 9f8a4b2c1e7d0a3f6b5c8d9e0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f3c1d
+              </div>
+            </section>
+
+            <!-- Tab Panel: Changelog (hidden by default) -->
+            <section id="panel-changelog" role="tabpanel" class="hidden flex flex-col gap-4 p-6 rounded-lg bg-surface-container border border-outline-variant">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Release history</h2>
+              <div class="flex flex-col gap-3">
+                <div class="pb-3 border-b border-outline-variant">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary">v2.4.1</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">2 days ago</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Added PostgreSQL 17 partitioned index lock checks and Cursor 0.45 schema caching.</p>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">v2.4.0</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">18 days ago</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Added Codex CLI stdio transport support and Drizzle migration parser.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Right Sticky Purchase & Metadata Sidebar -->
+        <aside class="lg:col-span-4 flex flex-col gap-4 p-6 rounded-lg bg-surface-container border border-outline-variant">
+          <div class="flex items-baseline justify-between gap-2 pb-4 border-b border-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Single Developer License</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums mt-1">$19</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary">One-time</span>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_cart</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Buy License · $19</span>
+            </button>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Download Free Trial</span>
+            </button>
+          </div>
+
+          <!-- Package Metadata Table -->
+          <dl class="flex flex-col gap-3 pt-4 border-t border-outline-variant">
+            <div class="flex items-center justify-between gap-2">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Version</dt>
+              <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">v2.4.1</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">License</dt>
+              <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">MIT-Commercial</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Installs</dt>
+              <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">14,280</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Security</dt>
+              <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">CI scanned · Reviewed</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Package Size</dt>
+              <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">148 KB</dd>
+            </div>
+          </dl>
+
+          <!-- CLI Install Snippet -->
+          <div class="pt-4 border-t border-outline-variant flex flex-col gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">CLI Install</span>
+            <div class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface overflow-x-auto">
+              npx agentbazaar add @kuroda-dev/pg-schema-guard
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest mt-12">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">AgentBazaar Registry</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">·</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">All packages CI scanned</span>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../catalog/Catalog.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Catalog</a>
+          <a href="../product/Product.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Featured Package</a>
+          <a href="../home/Home.html#security" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Security Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var panels = {
+        overview: document.getElementById('panel-overview'),
+        security: document.getElementById('panel-security'),
+        changelog: document.getElementById('panel-changelog')
+      };
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-tab');
+          tabButtons.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.className = active
+              ? 'tab-btn px-4 py-2.5 font-label text-label-lg text-primary border-b-2 border-primary'
+              : 'tab-btn px-4 py-2.5 font-label text-label-lg text-on-surface-variant hover:text-on-surface';
+          });
+          Object.keys(panels).forEach(function (k) {
+            if (k === target) {
+              panels[k].classList.remove('hidden');
+            } else {
+              panels[k].classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      var copyBtn = document.getElementById('copy-config-btn');
+      var copyLabel = document.getElementById('copy-config-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy';
+          }, 1500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog — AgentBazaar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'noir-minuit': '#0B0B0C',
+        'blanc-pur': '#FFFFFF',
+        'vert-citron': '#C6F432',
+        'primary': '#C6F432',
+        'on-primary': '#0B0B0C',
+        'primary-container': '#D4F762',
+        'on-primary-container': '#0B0B0C',
+        'secondary': '#FFFFFF',
+        'on-secondary': '#0B0B0C',
+        'secondary-container': '#27272A',
+        'on-secondary-container': '#FFFFFF',
+        'tertiary': '#C6F432',
+        'on-tertiary': '#0B0B0C',
+        'tertiary-container': '#283500',
+        'on-tertiary-container': '#C6F432',
+        'success': '#C6F432',
+        'on-success': '#0B0B0C',
+        'success-container': '#1F260B',
+        'on-success-container': '#C6F432',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'warning': '#F59E0B',
+        'on-warning': '#0B0B0C',
+        'info': '#FFFFFF',
+        'on-info': '#0B0B0C',
+        'background': '#0B0B0C',
+        'on-background': '#FFFFFF',
+        'surface': '#0B0B0C',
+        'surface-dim': '#0B0B0C',
+        'surface-bright': '#28282C',
+        'surface-container-lowest': '#070708',
+        'surface-container-low': '#121214',
+        'surface-container': '#161618',
+        'surface-container-high': '#1E1E21',
+        'surface-container-highest': '#28282C',
+        'on-surface': '#FFFFFF',
+        'surface-variant': '#27272A',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#929091',
+        'outline-variant': '#27272A',
+        'inverse-surface': '#FFFFFF',
+        'inverse-on-surface': '#0B0B0C',
+        'inverse-primary': '#506600',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="../home/Home.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <span class="w-8 h-8 rounded bg-secondary-container border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">AgentBazaar</span>
+            <span data-design-text-token="mono-sm" class="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">v1.0</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+            <a href="../home/Home.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Explore</span>
+            </a>
+            <a href="../catalog/Catalog.html" aria-current="page" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">
+              <span data-design-text-token="label-lg">Catalog</span>
+            </a>
+            <a href="../home/Home.html#categories" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Categories</span>
+            </a>
+            <a href="../home/Home.html#security" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Security</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label hover:bg-surface-container-highest hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Publish Extension</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-8">
+      <!-- Catalog Header & Search Bar -->
+      <div class="flex flex-col gap-5 pb-6 border-b border-outline-variant">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Extension catalog</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Filter by extension primitive, compatible coding agent, pricing, and technical tags.</p>
+          </div>
+          <span id="result-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Showing 6 of 6 extensions</span>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="flex items-center gap-2 flex-1 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant focus-within:border-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px] text-outline" aria-hidden="true">search</span>
+            <input id="catalog-search" type="search" aria-label="Search extensions" placeholder="Filter by package name, #tag, or capability..." class="w-full bg-transparent border-0 p-0 text-on-surface placeholder:text-outline focus:ring-0 font-mono text-mono-md">
+            <kbd data-design-text-token="mono-sm" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">/</kbd>
+          </form>
+
+          <div class="flex items-center gap-2">
+            <label for="sort-select" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sort:</label>
+            <select id="sort-select" class="rounded-lg bg-surface-container border border-outline-variant text-on-surface font-mono text-mono-sm py-2.5 pl-3 pr-8 focus:border-primary focus:ring-0">
+              <option value="popular">Most Installed</option>
+              <option value="newest">Recently Updated</option>
+              <option value="price-asc">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar + Grid Layout -->
+      <div class="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Filter Sidebar -->
+        <aside class="lg:col-span-3 flex flex-col gap-6 p-5 rounded-lg bg-surface-container-low border border-outline-variant">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Filters</h2>
+            <button id="reset-filters" type="button" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary hover:underline">Reset</button>
+          </div>
+
+          <!-- Filter 1: Type -->
+          <div class="flex flex-col gap-2.5">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Type</h3>
+            <div class="flex flex-col gap-2" id="filter-type">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="MCP Server" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">MCP Servers</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">574</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="Skill" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Skills</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">642</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="Hook" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Hooks</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">318</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="Slash Command" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Slash Commands</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">504</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="Sub-Agent" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Sub-Agents</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">229</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input type="checkbox" value="Plugin" class="filter-type-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Plugins</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">213</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Filter 2: Compatible Agent -->
+          <div class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Compatible Agent</h3>
+            <div class="flex flex-col gap-2" id="filter-agent">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" value="Claude Code" class="filter-agent-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Claude Code</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" value="Cursor" class="filter-agent-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Cursor</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" value="Windsurf" class="filter-agent-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Windsurf</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" value="Codex CLI" class="filter-agent-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Codex CLI</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" value="Aider" class="filter-agent-cb rounded bg-surface-container-lowest border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Aider</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Filter 3: Free / Paid -->
+          <div class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Price</h3>
+            <div class="flex flex-wrap gap-2" id="filter-price">
+              <button type="button" data-price="all" aria-pressed="true" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" class="price-btn px-3 py-1 rounded bg-secondary-container text-on-secondary-container border border-primary font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">All</span>
+              </button>
+              <button type="button" data-price="free" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="price-btn px-3 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">Free</span>
+              </button>
+              <button type="button" data-price="paid" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="price-btn px-3 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">Paid</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter 4: Tags -->
+          <div class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Tags</h3>
+            <div class="flex flex-wrap gap-2" id="filter-tags">
+              <button type="button" data-tag="postgres" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#postgres</span>
+              </button>
+              <button type="button" data-tag="typescript" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#typescript</span>
+              </button>
+              <button type="button" data-tag="security" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#security</span>
+              </button>
+              <button type="button" data-tag="git" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#git</span>
+              </button>
+              <button type="button" data-tag="rust" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#rust</span>
+              </button>
+              <button type="button" data-tag="kubernetes" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm">
+                <span data-design-text-token="mono-sm">#kubernetes</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Catalog Cards Grid -->
+        <section class="lg:col-span-9">
+          <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- Card 1 -->
+            <a href="../product/Product.html" data-type="MCP Server" data-agents="Claude Code,Cursor,Windsurf" data-price="paid" data-tags="postgres,security" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">pg-schema-guard</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">MCP Server · v2.4.1 · MIT-Commercial</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">$19</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Validates SQL migrations against live Postgres schemas before your agent applies destructive DDL.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Claude Code</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Cursor</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#postgres</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">· Reviewed</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14.2k installs</span>
+              </footer>
+            </a>
+
+            <!-- Card 2 -->
+            <a href="../product/Product.html" data-type="Hook" data-agents="Claude Code,Codex CLI" data-price="free" data-tags="typescript,security,git" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">pre-commit-lint-hook</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Hook · v1.8.0 · MIT</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">Free</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Blocks agent-authored commits containing unformatted TypeScript, failing typechecks, or leaked .env keys.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Claude Code</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Codex CLI</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#git</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">· Reviewed</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">28.9k installs</span>
+              </footer>
+            </a>
+
+            <!-- Card 3 -->
+            <a href="../product/Product.html" data-type="Sub-Agent" data-agents="Claude Code,Cursor" data-price="paid" data-tags="typescript" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ast-refactor-subagent</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Sub-Agent · v3.1.2 · Apache-2.0</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">$29</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Isolated AST-aware sub-agent for multi-file React Server Components migrations with zero context bleed.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Claude Code</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Cursor</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#typescript</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">· Reviewed</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6.8k installs</span>
+              </footer>
+            </a>
+
+            <!-- Card 4 -->
+            <a href="../product/Product.html" data-type="Slash Command" data-agents="Claude Code,Aider" data-price="free" data-tags="security,git" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">/review-diff</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Slash Command · v1.3.4 · MIT</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">Free</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Runs staged git diffs through OWASP, N+1 query, and race-condition heuristics in under 4 seconds.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Claude Code</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Aider</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#security</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">19.4k installs</span>
+              </footer>
+            </a>
+
+            <!-- Card 5 -->
+            <a href="../product/Product.html" data-type="Skill" data-agents="Cursor,Windsurf" data-price="paid" data-tags="rust" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">rust-tokio-skill</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Skill · v2.0.0 · Dual-MIT</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">$12</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Teaches coding agents idiomatic async Tokio patterns, structured tracing, and lock-free channel design.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Cursor</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Windsurf</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#rust</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">· Reviewed</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">5.1k installs</span>
+              </footer>
+            </a>
+
+            <!-- Card 6 -->
+            <a href="../product/Product.html" data-type="Plugin" data-agents="Claude Code,Codex CLI" data-price="paid" data-tags="kubernetes,security" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="catalog-card h-full flex flex-col justify-between gap-4 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors duration-state-change">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">k8s-debug-plugin</h3>
+                    <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Plugin · v1.5.0 · Commercial</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary tabular-nums">$24</span>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Read-only cluster pod log tailing, CrashLoopBackOff diagnostics, and helm diff inspection inside your IDE.
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Claude Code</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">Codex CLI</span>
+                  <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-surface-container-lowest text-outline border border-outline-variant font-mono text-mono-sm">#kubernetes</span>
+                </div>
+              </div>
+              <footer class="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="mono-sm" class="inline-flex items-center gap-1 font-mono text-mono-sm text-success">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                    CI scanned
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">· Reviewed</span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">8.7k installs</span>
+              </footer>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest mt-12">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">AgentBazaar Registry</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">·</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">All packages CI scanned</span>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../catalog/Catalog.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Catalog</a>
+          <a href="../product/Product.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Featured Package</a>
+          <a href="../home/Home.html#security" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Security Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('catalog-search');
+      var typeCheckboxes = document.querySelectorAll('.filter-type-cb');
+      var agentCheckboxes = document.querySelectorAll('.filter-agent-cb');
+      var priceButtons = document.querySelectorAll('.price-btn');
+      var tagButtons = document.querySelectorAll('.tag-btn');
+      var cards = document.querySelectorAll('.catalog-card');
+      var resultCount = document.getElementById('result-count');
+      var resetBtn = document.getElementById('reset-filters');
+
+      var activePrice = 'all';
+      var activeTags = [];
+
+      function applyFilters() {
+        var query = (searchInput.value || '').trim().toLowerCase();
+        var selectedTypes = Array.from(typeCheckboxes).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+        var selectedAgents = Array.from(agentCheckboxes).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+
+        var visible = 0;
+        cards.forEach(function (card) {
+          var text = card.textContent.toLowerCase();
+          var cardType = card.getAttribute('data-type');
+          var cardAgents = card.getAttribute('data-agents').split(',');
+          var cardPrice = card.getAttribute('data-price');
+          var cardTags = card.getAttribute('data-tags').split(',');
+
+          var matchesQuery = !query || text.indexOf(query) !== -1;
+          var matchesType = selectedTypes.length === 0 || selectedTypes.indexOf(cardType) !== -1;
+          var matchesAgent = selectedAgents.length === 0 || selectedAgents.some(function (a) { return cardAgents.indexOf(a) !== -1; });
+          var matchesPrice = activePrice === 'all' || cardPrice === activePrice;
+          var matchesTags = activeTags.length === 0 || activeTags.every(function (t) { return cardTags.indexOf(t) !== -1; });
+
+          if (matchesQuery && matchesType && matchesAgent && matchesPrice && matchesTags) {
+            card.classList.remove('hidden');
+            visible++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        resultCount.textContent = 'Showing ' + visible + ' of ' + cards.length + ' extensions';
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      typeCheckboxes.forEach(function (cb) { cb.addEventListener('change', applyFilters); });
+      agentCheckboxes.forEach(function (cb) { cb.addEventListener('change', applyFilters); });
+
+      priceButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activePrice = btn.getAttribute('data-price');
+          priceButtons.forEach(function (b) {
+            var isSelected = b === btn;
+            b.setAttribute('aria-pressed', String(isSelected));
+            b.className = isSelected
+              ? 'price-btn px-3 py-1 rounded bg-secondary-container text-on-secondary-container border border-primary font-mono text-mono-sm'
+              : 'price-btn px-3 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm';
+          });
+          applyFilters();
+        });
+      });
+
+      tagButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tag = btn.getAttribute('data-tag');
+          var idx = activeTags.indexOf(tag);
+          if (idx === -1) {
+            activeTags.push(tag);
+            btn.setAttribute('aria-pressed', 'true');
+            btn.className = 'tag-btn px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container border border-primary font-mono text-mono-sm';
+          } else {
+            activeTags.splice(idx, 1);
+            btn.setAttribute('aria-pressed', 'false');
+            btn.className = 'tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm';
+          }
+          applyFilters();
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        typeCheckboxes.forEach(function (c) { c.checked = false; });
+        agentCheckboxes.forEach(function (c) { c.checked = false; });
+        activeTags = [];
+        tagButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', 'false');
+          b.className = 'tag-btn px-2.5 py-1 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:border-outline font-mono text-mono-sm';
+        });
+        priceButtons[0].click();
+      });
+    })();
+  </script>
+
+
+</body></html>

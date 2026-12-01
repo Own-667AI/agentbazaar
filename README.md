@@ -123,13 +123,27 @@ ou un fichier `.env`, et explique à l'agent comment corriger.
 
 ## 🎨 Maquette
 
-Maquette générée avec [Stitch](https://stitch.withgoogle.com/) : voir le dossier [`mockups/`](mockups/).
+Maquette générée avec [Stitch](https://stitch.withgoogle.com/). Le dossier [`mockups/`](mockups/) contient, pour chaque page, l'export HTML interactif de Stitch (à ouvrir dans un navigateur) et une capture PNG, ainsi que le [design system](mockups/agentbazaar_design_system.md) (couleurs, typographie, espacements, composants).
 
-| Page | Aperçu |
-|---|---|
-| Accueil | ![Accueil](mockups/home.png) |
-| Catalogue | ![Catalogue](mockups/catalog.png) |
-| Fiche produit | ![Fiche produit](mockups/product.png) |
+**Identité visuelle** : thème sombre « Noir minuit » (`#0B0B0C`), texte « Blanc pur » (`#FFFFFF`) et accents « Vert citron » (`#C6F432`) pour les actions, les prix et les badges de sécurité. Polices : Alata (titres), Instrument Sans (texte), Spline Sans Mono (code, versions, prix).
+
+### Accueil — [HTML](mockups/agentbazaar_home.html)
+
+Recherche, catégories d'extensions et produits mis en avant avec leurs badges « CI scanned » / « Reviewed ».
+
+![Accueil](mockups/home.png)
+
+### Catalogue — [HTML](mockups/agentbazaar_catalog.html)
+
+Recherche et filtres par type, agent compatible, prix et tags (fonctionnels dans l'export HTML).
+
+![Catalogue](mockups/catalog.png)
+
+### Fiche produit — [HTML](mockups/agentbazaar_product_detail.html)
+
+Description, compatibilité, configuration, onglets Permissions & Sécurité / Changelog, encart d'achat avec lien externe et version d'essai.
+
+![Fiche produit](mockups/product.png)
 
 ## 🗺️ Feuille de route
 
