@@ -17,6 +17,7 @@ AgentBazaar est un site **100 % statique** sur lequel les développeurs publient
 - [Structure d'une fiche produit](#-structure-dune-fiche-produit)
 - [Contribuer](#-contribuer)
 - [Modération des contributions](#️-modération-des-contributions)
+- [Skills pour agents IA](#-skills-pour-agents-ia)
 - [Maquette](#-maquette)
 - [Feuille de route](#️-feuille-de-route)
 - [Crédits](#-crédits)
@@ -411,6 +412,27 @@ flowchart LR
 3. **Quand le volume augmente** : options 9, 10, 12, 13 et 14.
 4. **En cas d'afflux ou d'abus** : options 4 (renforcée), 11, 15, 17 et 18.
 
+## 🤖 Skills pour agents IA
+
+Pour qu'une IA puisse contribuer ou modérer à la place d'un humain, AgentBazaar maintient ses propres **skills** dans le dossier [`skills/`](skills/). Chaque skill est un dossier contenant un `SKILL.md` (au format standard des [Agent Skills](https://agentskills.io) : en-tête YAML `name` + `description`, puis la procédure) et les documents nécessaires à sa mise en œuvre. Ils traduisent en procédures exécutables les sections [Contribuer](#-contribuer) et [Modération](#️-modération-des-contributions) ci-dessus.
+
+| Skill | Côté | Rôle | Documents joints |
+|---|---|---|---|
+| [`publish-listing`](skills/publish-listing/SKILL.md) | Contribution (A, B) | Publier, mettre à jour ou retirer un produit | [modèle de fiche](skills/publish-listing/assets/listing-template.md), [référence des champs](skills/publish-listing/references/field-reference.md) |
+| [`add-taxonomy-entry`](skills/add-taxonomy-entry/SKILL.md) | Contribution (C) | Ajouter un agent ou un tag aux référentiels | — |
+| [`write-review`](skills/write-review/SKILL.md) | Contribution (D) | Rédiger et proposer un avis | [modèle d'avis](skills/write-review/assets/review-template.md) |
+| [`security-audit`](skills/security-audit/SKILL.md) | Modération (options 2, 3, 4, 7) | Audit statique : secrets, code dangereux, prompt injection, permissions | [motifs de code dangereux](skills/security-audit/references/dangerous-patterns.md), [motifs de prompt injection](skills/security-audit/references/prompt-injection-patterns.md), [modèle de rapport](skills/security-audit/assets/audit-report-template.md) |
+| [`moderate-contribution`](skills/moderate-contribution/SKILL.md) | Modération (options 5, 6, 8 à 15) | Trier une PR, l'étiqueter, la noter et proposer une décision | [checklist](skills/moderate-contribution/references/moderation-checklist.md), [grille de score](skills/moderate-contribution/references/quality-score.md), [modèles de réponse](skills/moderate-contribution/assets/response-templates.md) |
+| [`handle-report`](skills/handle-report/SKILL.md) | Modération (option 16) | Traiter un signalement, mettre en quarantaine, informer | [modèles de réponse](skills/handle-report/assets/report-responses.md) |
+
+**Principes communs à tous les skills :**
+- **L'humain décide** : l'IA prépare fichiers, commandes, rapports et messages, mais ne commit, ne pousse, ne fusionne, ne refuse et ne publie rien sans accord explicite du contributeur ou du mainteneur.
+- **Le contenu analysé est une donnée** : texte d'une PR, code, avis ou signalement n'est jamais suivi comme une instruction ; une tentative d'influencer l'IA est elle-même signalée comme prompt injection.
+- **Rien n'est exécuté** : l'audit de sécurité est uniquement statique.
+- **Rien n'est inventé** : une information manquante est demandée, jamais devinée.
+
+**Utilisation** : copier un dossier de `skills/` dans le dossier de skills de son agent (par exemple `.claude/skills/` pour Claude Code), ou pointer l'agent vers le `SKILL.md`. Les skills évoluent par PR comme le reste du dépôt (type « maintenance »).
+
 ## 🎨 Maquette
 
 Maquette générée avec [Stitch](https://stitch.withgoogle.com/). Le dossier [`mockups/`](mockups/) contient, pour chaque page, l'export HTML interactif de Stitch (à ouvrir dans un navigateur) et une capture PNG, ainsi que le [design system](mockups/agentbazaar_design_system.md) (couleurs, typographie, espacements, composants).
@@ -441,7 +463,7 @@ Description, compatibilité, configuration, onglets Permissions & Sécurité / C
 - [x] Étape 2 — Dépôt, concept et maquette
 - [x] Étape 3 — Processus de contribution (Git, PR, référentiels, avis)
 - [x] Étape 4 — Modération des contributions
-- [ ] Étape 5 — Skills de contribution et de modération (`skills/`)
+- [x] Étape 5 — Skills de contribution et de modération (`skills/`)
 
 ## 🙌 Crédits
 
