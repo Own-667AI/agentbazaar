@@ -1,0 +1,33 @@
+# Référentiel des agents IA compatibles (valeurs autorisées pour `targets`).
+# Ajout : une entrée par agent, par ordre alphabétique d'identifiant.
+# Voir README.md > Contribuer > C. Enrichir les référentiels.
+
+- id: aider
+  label: Aider
+  description: Assistant de code en ligne de commande.
+  url: https://aider.chat
+
+- id: claude-code
+  label: Claude Code
+  description: Agent de code d'Anthropic (terminal, IDE, application).
+  url: https://claude.com/claude-code
+
+- id: codex-cli
+  label: Codex CLI
+  description: Agent de code en ligne de commande d'OpenAI.
+  url: https://github.com/openai/codex
+
+- id: cursor
+  label: Cursor
+  description: Éditeur de code intégrant un agent IA.
+  url: https://cursor.com
+
+- id: github-copilot
+  label: GitHub Copilot
+  description: Assistant et agent de code de GitHub.
+  url: https://github.com/features/copilot
+
+- id: windsurf
+  label: Windsurf
+  description: Éditeur de code intégrant un agent IA.
+  url: https://windsurf.com
