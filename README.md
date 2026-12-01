@@ -15,6 +15,7 @@ AgentBazaar est un site **100 % statique** sur lequel les développeurs publient
 - [Fonctionnalités du site](#-fonctionnalités-du-site)
 - [Architecture technique](#-architecture-technique)
 - [Structure d'une fiche produit](#-structure-dune-fiche-produit)
+- [Contribuer](#-contribuer)
 - [Maquette](#-maquette)
 - [Feuille de route](#-feuille-de-route)
 - [Crédits](#-crédits)
@@ -115,11 +116,140 @@ currency: EUR
 buy_url: https://buy.stripe.com/exemple
 tags: [git, security]
 author: pseudo-github
+summary: Bloque les commits contenant un secret avant que l'agent ne les pousse.
 ---
 
 Bloque automatiquement tout commit contenant une clé API, un mot de passe
 ou un fichier `.env`, et explique à l'agent comment corriger.
 ```
+
+Un exemple complet, à copier, se trouve dans [`listings/_exemple/`](listings/_exemple/).
+
+## 🤝 Contribuer
+
+Toutes les contributions passent par **Git et des pull requests (PR)**, sur le modèle de [Brown Bag Lunch](https://github.com/brownbaglunch/bblfr_data) : le site est régénéré automatiquement à partir du contenu du dépôt dès qu'une PR est fusionnée. Il n'y a ni compte à créer ni formulaire sur le site.
+
+Quatre parcours sont proposés :
+
+| Parcours | Pour qui | Ce qu'on modifie |
+|---|---|---|
+| [A. Publier ou mettre à jour un produit (Git)](#a-publier-ou-mettre-à-jour-un-produit-avec-git) | Développeurs à l'aise avec Git | `listings/<pseudo>/<produit>/` |
+| [B. Publier depuis le navigateur](#b-publier-depuis-le-navigateur-sans-rien-installer) | Débutants, sans Git installé | `listings/<pseudo>/<produit>/` |
+| [C. Enrichir les référentiels](#c-enrichir-les-référentiels) | Toute la communauté | `data/agents.yml`, `data/tags.yml` |
+| [D. Laisser un avis](#d-laisser-un-avis-sur-un-produit) | Utilisateurs d'un produit | `listings/<pseudo>/<produit>/reviews/` |
+
+### Règles communes
+
+- **Une PR = une seule contribution** : un produit, une mise à jour, un avis ou un ajout au référentiel. Une PR qui mélange plusieurs sujets est refusée.
+- **Un dossier par produit**, jamais de fichier partagé entre vendeurs. Brown Bag Lunch stocke tous ses orateurs dans un seul `baggers.js`, ce qui provoque des conflits de fusion ([issue #160](https://github.com/brownbaglunch/bblfr_data/issues/160)) ; ici, deux vendeurs ne modifient jamais le même fichier.
+- **Nom de branche** : `listing/<produit>`, `update/<produit>`, `data/<sujet>` ou `review/<produit>`.
+- **Messages de commit** au format [Conventional Commits](https://www.conventionalcommits.org/fr/) :
+  `feat(listing): ajout de git-commit-guardian`, `fix(listing): correction du lien d'achat`, `feat(data): ajout de l'agent windsurf`, `docs(review): avis sur pg-schema-guard`.
+- **La PR suit le [modèle de PR](.github/pull_request_template.md)** : checklist à cocher avant de demander une relecture.
+- Les valeurs `type`, `targets` et `tags` d'une fiche doivent exister dans les [référentiels](#c-enrichir-les-référentiels).
+
+### Cycle de vie d'une contribution
+
+```mermaid
+flowchart LR
+    A[Fork / branche] --> B[Ajout ou modification des fichiers]
+    B --> C[Pull request]
+    C --> D{Vérifications CI}
+    D -- échec --> B
+    D -- succès --> E{Relecture mainteneur}
+    E -- changements demandés --> B
+    E -- approuvée --> F[Fusion dans main]
+    F --> G[Build et déploiement du site]
+```
+
+### A. Publier ou mettre à jour un produit avec Git
+
+**Publier un nouveau produit**
+
+1. **Forker** le dépôt sur GitHub, puis cloner son fork :
+   ```bash
+   git clone https://github.com/<votre-pseudo>/agentbazaar.git
+   cd agentbazaar
+   git switch -c listing/<nom-du-produit>
+   ```
+2. **Copier l'exemple** et le renommer :
+   ```bash
+   cp -r listings/_exemple/git-commit-guardian listings/<votre-pseudo>/<nom-du-produit>
+   ```
+3. **Remplir `listing.md`** : champs obligatoires de l'en-tête YAML, description, puis ajouter `preview.png` et le code dans `src/` (version complète si gratuit, version de démonstration si payant).
+4. **Committer et pousser** :
+   ```bash
+   git add listings/<votre-pseudo>/<nom-du-produit>
+   git commit -m "feat(listing): ajout de <nom-du-produit>"
+   git push -u origin listing/<nom-du-produit>
+   ```
+5. **Ouvrir la pull request** vers `main` du dépôt AgentBazaar et cocher la checklist du modèle.
+6. **Répondre aux retours** : la CI et les mainteneurs commentent la PR ; on corrige en poussant de nouveaux commits sur la même branche, la PR se met à jour toute seule.
+7. Une fois la PR **fusionnée**, le produit apparaît sur le site au déploiement suivant.
+
+**Mettre à jour son produit**
+
+- Même procédure sur une branche `update/<nom-du-produit>`, en ne modifiant **que son propre dossier**.
+- Augmenter `version` selon le [versionnage sémantique](https://semver.org/lang/fr/) (`1.2.0` → `1.2.1` pour une correction, `1.3.0` pour une nouveauté, `2.0.0` pour un changement incompatible) et décrire le changement dans la section `## Changelog` de la fiche.
+- Commit : `feat(listing): <produit> v1.3.0` ou `fix(listing): <produit> v1.2.1`.
+
+**Retirer son produit** : PR qui supprime son dossier, commit `chore(listing): retrait de <produit>`.
+
+### B. Publier depuis le navigateur, sans rien installer
+
+C'est la méthode qu'utilisent la majorité des contributeurs de Brown Bag Lunch (leurs PR s'intitulent souvent « Update baggers.js »). GitHub crée lui-même le fork, la branche et la PR.
+
+1. Sur GitHub, ouvrir le dossier [`listings/_exemple/git-commit-guardian/`](listings/_exemple/git-commit-guardian/), cliquer sur `listing.md` puis sur l'icône **Copy raw file**.
+2. Revenir dans [`listings/`](listings/) et cliquer sur **Add file → Create new file**.
+3. Dans le nom du fichier, taper `<votre-pseudo>/<nom-du-produit>/listing.md` : chaque `/` crée un dossier.
+4. Coller l'exemple et l'adapter.
+5. Cliquer sur **Commit changes…**, écrire le message `feat(listing): ajout de <nom-du-produit>` et choisir **Create a new branch and start a pull request**. GitHub propose automatiquement de forker le dépôt si vous n'avez pas les droits d'écriture.
+6. Pour ajouter `preview.png` et les fichiers de `src/`, ouvrir la branche de la PR puis **Add file → Upload files** dans le dossier du produit.
+7. Ouvrir la PR et suivre la checklist, comme au parcours A.
+
+Pour une **mise à jour**, ouvrir sa fiche sur GitHub et cliquer sur l'icône ✏️ **Edit this file** : la suite est identique.
+
+### C. Enrichir les référentiels
+
+Les filtres du catalogue reposent sur des listes de valeurs communes, stockées dans [`data/`](data/). Comme la liste des villes de Brown Bag Lunch, elles évitent qu'un même agent soit écrit de trois façons (`claude-code`, `Claude Code`, `claudecode`) et que les filtres se fragmentent.
+
+| Fichier | Contenu | Exemple d'ajout |
+|---|---|---|
+| [`data/agents.yml`](data/agents.yml) | Agents IA compatibles (valeurs de `targets`) | Un nouvel agent de code qui accepte les skills |
+| [`data/tags.yml`](data/tags.yml) | Thèmes du catalogue (valeurs de `tags`) | `accessibility`, `terraform` |
+
+1. Créer une branche `data/<sujet>` (ou passer par l'éditeur web comme au parcours B).
+2. Ajouter l'entrée **par ordre alphabétique** en respectant le format du fichier : identifiant en *kebab-case*, libellé affiché, courte description, et lien officiel pour un agent.
+3. Commit : `feat(data): ajout de l'agent <nom>` ou `feat(data): ajout du tag <nom>`.
+4. Dans la PR, **justifier l'ajout** : au moins un produit existant ou à venir qui l'utilise, et pas de doublon avec une entrée existante.
+
+Un ajout au référentiel fait l'objet d'une **PR séparée** de celle du produit qui l'utilise, et doit être fusionné en premier.
+
+### D. Laisser un avis sur un produit
+
+Les avis sont des fichiers Markdown versionnés : ils sont publics, signés par le compte GitHub de leur auteur et leur historique est consultable.
+
+1. Créer le fichier `listings/<vendeur>/<produit>/reviews/<votre-pseudo>.md` (avec Git ou l'éditeur web), à partir de l'[exemple d'avis](listings/_exemple/git-commit-guardian/reviews/exemple-relecteur.md) :
+   ```markdown
+   ---
+   author: votre-pseudo
+   rating: 4                 # note de 1 à 5
+   version_tested: 1.2.0
+   agent: claude-code        # valeur de data/agents.yml
+   date: 2026-12-01
+   ---
+
+   Ce qui fonctionne, ce qui manque, dans quel contexte vous l'avez utilisé.
+   ```
+2. Commit : `docs(review): avis sur <produit>` et ouvrir la PR.
+
+Règles :
+- **un avis par personne et par produit** (le nom du fichier est votre pseudo) ; pour le modifier, éditer son propre fichier ;
+- **pas d'avis sur son propre produit** : `author` doit être différent de l'`author` de la fiche ;
+- l'avis doit porter sur une **version publiée** et rester factuel : pas d'insulte, pas de publicité, pas de données personnelles ;
+- le vendeur peut répondre dans la conversation de la PR, mais ne peut pas modifier l'avis.
+
+La note moyenne et le nombre d'avis affichés sur la fiche sont calculés au build à partir de ces fichiers.
 
 ## 🎨 Maquette
 
@@ -149,7 +279,7 @@ Description, compatibilité, configuration, onglets Permissions & Sécurité / C
 
 - [x] Étape 1 — Objectif du site
 - [x] Étape 2 — Dépôt, concept et maquette
-- [ ] Étape 3 — Processus de contribution (Git, PR, commandes GitOps)
+- [x] Étape 3 — Processus de contribution (Git, PR, référentiels, avis)
 - [ ] Étape 4 — Modération des contributions
 - [ ] Étape 5 — Skills de contribution et de modération (`skills/`)
 
