@@ -13,12 +13,12 @@ AgentBazaar est un site **100 % statique** sur lequel les développeurs publient
 - [Ce qu'on peut publier](#-ce-quon-peut-publier)
 - [Un site statique qui vend : comment ?](#-un-site-statique-qui-vend--comment-)
 - [Fonctionnalités du site](#-fonctionnalités-du-site)
-- [Architecture technique](#-architecture-technique)
+- [Architecture technique](#️-architecture-technique)
 - [Structure d'une fiche produit](#-structure-dune-fiche-produit)
 - [Contribuer](#-contribuer)
 - [Modération des contributions](#️-modération-des-contributions)
 - [Maquette](#-maquette)
-- [Feuille de route](#-feuille-de-route)
+- [Feuille de route](#️-feuille-de-route)
 - [Crédits](#-crédits)
 
 ---
