@@ -83,14 +83,42 @@ Contributeur ──PR──▶ GitHub ──▶ CI (GitHub Actions) ──▶ Bu
                                  └─ vérification des liens
 ```
 
-| Brique | Choix envisagé |
+| Brique | Choix |
 |---|---|
-| Générateur de site statique | Astro (ou Hugo) |
-| Contenu | Fichiers Markdown + en-tête YAML dans `listings/` |
-| Recherche | Index JSON généré au build + recherche côté client (Pagefind / Fuse.js) |
+| Générateur de site statique | [Astro](https://astro.build) 7 + [Tailwind CSS](https://tailwindcss.com) 4 (jetons du [design system](mockups/agentbazaar_design_system.md)) |
+| Contenu | Fichiers Markdown + en-tête YAML dans `listings/`, référentiels YAML dans `data/` |
+| Recherche et filtres | Côté client, sur les attributs des cartes du catalogue (pas de serveur) |
 | Hébergement | GitHub Pages |
 | Intégration continue | GitHub Actions |
 | Paiement | Liens externes fournis par les vendeurs |
+
+### Génération du site
+
+Astro lit directement les contributions du dépôt grâce à ses *content collections* ([`src/content.config.ts`](src/content.config.ts)) :
+
+| Collection | Fichiers lus | Page générée |
+|---|---|---|
+| `listings` | `listings/<auteur>/<produit>/listing.md` | une page par produit : `/produits/<auteur>/<produit>/` |
+| `reviews` | `listings/<auteur>/<produit>/reviews/*.md` | avis, note moyenne et score affichés sur la fiche |
+| `agents`, `tags` | `data/agents.yml`, `data/tags.yml` | filtres du catalogue |
+
+La génération **valide chaque contribution** et **échoue** si l'une d'elles est invalide : une fiche non conforme ne peut donc pas être publiée.
+
+- **Schéma** ([`src/content.config.ts`](src/content.config.ts)) : champs obligatoires, kebab-case, version `X.Y.Z`, prix ≥ 0, `currency` et `buy_url` en HTTPS pour un produit payant, note d'avis entre 1 et 5.
+- **Règles croisées** ([`src/lib/catalog.ts`](src/lib/catalog.ts)) : `author` et `name` identiques aux dossiers, agents et tags présents dans `data/`, pas d'avis sur son propre produit, nom du fichier d'avis égal à son auteur.
+- **Quarantaine** : une fiche avec `status: quarantine` est exclue du site mais son dossier est conservé.
+- **Score de qualité** : calculé avec la [grille de modération](skills/moderate-contribution/references/quality-score.md) et affiché sur chaque fiche.
+
+Les fiches de `listings/_exemple/` sont des produits fictifs servant de modèles ; le site les affiche avec un badge « exemple ».
+
+**Tester en local** (Node.js 22 ou plus) :
+
+```bash
+npm ci            # installer les dépendances
+npm run dev       # site de développement sur http://localhost:4321/agentbazaar/
+npm run build     # génération complète dans dist/ (échoue si une contribution est invalide)
+npm run preview   # servir le contenu de dist/
+```
 
 ## 📁 Structure d'une fiche produit
 
