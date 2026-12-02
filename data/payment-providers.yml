@@ -1,0 +1,21 @@
+# Prestataires de paiement autorisés pour le champ `buy_url` des fiches payantes.
+# Un sous-domaine est accepté (ex. vendeur.gumroad.com pour gumroad.com).
+# Ajout : PR justifiée, relue par un mainteneur (voir README > Modération, option 8).
+
+- id: gumroad.com
+  label: Gumroad
+
+- id: ko-fi.com
+  label: Ko-fi
+
+- id: lemonsqueezy.com
+  label: Lemon Squeezy
+
+- id: paddle.com
+  label: Paddle
+
+- id: payhip.com
+  label: Payhip
+
+- id: stripe.com
+  label: Stripe (Payment Links, Checkout)
