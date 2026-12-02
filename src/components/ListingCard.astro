@@ -1,0 +1,50 @@
+---
+import { TYPE_INFO } from '../config';
+import { formatPrice, type CatalogItem } from '../lib/catalog';
+import { url } from '../lib/url';
+
+interface Props {
+  item: CatalogItem;
+  agentLabels: Record<string, string>;
+}
+
+const { item, agentLabels } = Astro.props;
+const d = item.entry.data;
+const type = TYPE_INFO[d.type];
+---
+
+<a
+  href={url(`produits/${item.id}/`)}
+  class="catalog-card group flex flex-col gap-3 p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-high hover:border-outline transition-colors"
+  data-type={d.type}
+  data-agents={d.targets.join(',')}
+  data-price={d.price === 0 ? 'free' : 'paid'}
+  data-tags={d.tags.join(',')}
+  data-search={`${d.name} ${d.title} ${d.summary} ${d.author} ${d.tags.join(' ')}`.toLowerCase()}
+>
+  <div class="flex items-start justify-between gap-3">
+    <h3 class="font-headline text-lg text-on-surface group-hover:text-primary transition-colors">{d.title}</h3>
+    <span class:list={['font-mono text-sm font-semibold tabular-nums shrink-0', d.price === 0 ? 'text-on-surface' : 'text-primary']}>
+      {formatPrice(d.price, d.currency)}
+    </span>
+  </div>
+  <p class="font-mono text-xs text-on-surface-variant">
+    {type.label} · v{d.version} · @{d.author}
+    {item.isExample && <span class="ml-1 px-1.5 py-0.5 rounded bg-surface-highest text-warning">exemple</span>}
+  </p>
+  <p class="text-sm text-on-surface-variant leading-relaxed">{d.summary}</p>
+  <div class="flex flex-wrap gap-1.5">
+    {d.targets.map((t) => (
+      <span class="px-2 py-0.5 rounded bg-surface-lowest border border-outline-variant font-mono text-xs text-on-surface-variant">{agentLabels[t] ?? t}</span>
+    ))}
+  </div>
+  <div class="mt-auto pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-xs">
+    <span class="inline-flex items-center gap-1 text-primary">
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+      Validé par la CI
+    </span>
+    <span class="text-on-surface-variant tabular-nums">
+      {item.rating !== null ? `★ ${item.rating.toLocaleString('fr-FR')} (${item.reviews.length})` : `qualité ${item.score}/100`}
+    </span>
+  </div>
+</a>

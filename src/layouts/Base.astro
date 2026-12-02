@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { REPO_URL } from '../config';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'accueil' | 'catalogue';
+}
+
+const { title, description = 'Marketplace communautaire d\'extensions pour agents IA de code.', active } = Astro.props;
+const pageTitle = title === 'AgentBazaar' ? title : `${title} — AgentBazaar`;
+const nav = [
+  { key: 'accueil', label: 'Accueil', href: url() },
+  { key: 'catalogue', label: 'Catalogue', href: url('catalogue/') },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
+    <header class="sticky top-0 z-30 bg-surface-low border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href={url()} class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded bg-surface-high border border-outline-variant flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+            </span>
+            <span class="font-headline text-lg">AgentBazaar</span>
+          </a>
+          <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-6">
+            {nav.map((n) => (
+              <a
+                href={n.href}
+                aria-current={active === n.key ? 'page' : undefined}
+                class:list={[
+                  'text-sm font-semibold py-5 border-b-2 transition-colors',
+                  active === n.key ? 'text-primary border-primary' : 'text-on-surface-variant border-transparent hover:text-on-surface',
+                ]}
+              >
+                {n.label}
+              </a>
+            ))}
+            <a href={`${REPO_URL}#-contribuer`} class="text-sm font-semibold py-5 text-on-surface-variant hover:text-on-surface">Contribuer</a>
+          </nav>
+        </div>
+        <a
+          href={`${REPO_URL}#a-publier-ou-mettre-à-jour-un-produit-avec-git`}
+          class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          Publier une extension
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-outline-variant bg-surface-lowest">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-on-surface-variant">
+        <span>AgentBazaar · site statique généré par la CI à partir du dépôt</span>
+        <div class="flex gap-6">
+          <a href={REPO_URL} class="hover:text-on-surface">Dépôt GitHub</a>
+          <a href={`${REPO_URL}#️-modération-des-contributions`} class="hover:text-on-surface">Modération</a>
+          <a href={`${REPO_URL}/tree/main/skills`} class="hover:text-on-surface">Skills</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

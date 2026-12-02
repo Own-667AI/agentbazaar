@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import ListingCard from '../components/ListingCard.astro';
+import { REPO_URL, TYPE_INFO, type ListingType } from '../config';
+import { getAgents, getCatalog } from '../lib/catalog';
+import { url } from '../lib/url';
+
+const catalog = await getCatalog();
+const agents = await getAgents();
+const agentLabels = Object.fromEntries(agents.map((a) => [a.id, a.data.label]));
+const featured = catalog.slice(0, 6);
+const countByType = (t: ListingType) => catalog.filter((i) => i.entry.data.type === t).length;
+const types = Object.keys(TYPE_INFO) as ListingType[];
+---
+
+<Base title="AgentBazaar" active="accueil">
+  <section class="border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        <span class="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-success-container border border-outline-variant font-mono text-xs text-primary">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+          {catalog.length} extension{catalog.length > 1 ? 's' : ''} validée{catalog.length > 1 ? 's' : ''} par la CI
+        </span>
+        <h1 class="font-headline text-4xl lg:text-5xl leading-tight text-balance">Les extensions des agents IA de code, publiées par la communauté</h1>
+        <p class="text-lg text-on-surface-variant max-w-prose">
+          Skills, hooks, commandes, sous-agents, serveurs MCP et plugins pour {agents.map((a) => a.data.label).slice(0, 4).join(', ')} et d'autres.
+          Chaque contribution passe par une pull request vérifiée avant publication.
+        </p>
+        <form action={url('catalogue/')} method="get" role="search" class="flex items-center gap-2 w-full max-w-xl px-4 py-2.5 rounded-lg bg-surface-lowest border border-outline-variant focus-within:border-primary">
+          <span class="material-symbols-outlined text-[20px] text-outline" aria-hidden="true">search</span>
+          <input name="q" type="search" aria-label="Rechercher une extension" placeholder="git, sécurité, mcp…" class="w-full bg-transparent outline-none font-mono text-sm placeholder:text-outline" />
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">Rechercher</button>
+        </form>
+      </div>
+      <div class="lg:col-span-5 rounded-lg bg-surface-lowest border border-outline-variant overflow-hidden">
+        <div class="px-4 py-2.5 bg-surface-low border-b border-outline-variant font-mono text-xs text-on-surface-variant">publier en 3 commandes</div>
+        <pre class="p-5 font-mono text-sm leading-7 overflow-x-auto"><span class="text-primary">$</span> git switch -c listing/mon-produit
+<span class="text-primary">$</span> git commit -m "feat(listing): ajout de mon-produit"
+<span class="text-primary">$</span> gh pr create --fill
+<span class="text-on-surface-variant">✓ vérifications CI · relecture · publication</span></pre>
+        <div class="px-5 pb-4">
+          <a href={`${REPO_URL}#-contribuer`} class="font-mono text-xs text-primary hover:underline">Guide de contribution →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-6 lg:px-8 py-12">
+    <h2 class="font-headline text-2xl mb-1">Catégories</h2>
+    <p class="text-sm text-on-surface-variant mb-6">Six types d'extensions, filtrables dans le catalogue.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {types.map((t) => (
+        <a href={url(`catalogue/?type=${t}`)} class="p-5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-high hover:border-outline transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <span class="flex items-center gap-2 font-semibold">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">{TYPE_INFO[t].icon}</span>
+              {TYPE_INFO[t].plural}
+            </span>
+            <span class="font-mono text-xs text-on-surface-variant tabular-nums">{countByType(t)}</span>
+          </div>
+          <p class="text-sm text-on-surface-variant">{TYPE_INFO[t].blurb}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-6 lg:px-8 pb-16">
+    <div class="flex items-baseline justify-between mb-6">
+      <div>
+        <h2 class="font-headline text-2xl mb-1">À la une</h2>
+        <p class="text-sm text-on-surface-variant">Les fiches les plus complètes selon le score de qualité.</p>
+      </div>
+      <a href={url('catalogue/')} class="text-sm font-semibold text-primary hover:underline">Tout le catalogue →</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {featured.map((item) => <ListingCard item={item} agentLabels={agentLabels} />)}
+    </div>
+  </section>
+
+  <section class="border-t border-outline-variant bg-surface-low">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div>
+        <h3 class="flex items-center gap-2 font-semibold mb-2"><span class="material-symbols-outlined text-primary" aria-hidden="true">fact_check</span>Vérifié avant publication</h3>
+        <p class="text-sm text-on-surface-variant">Format, référentiels et propriété contrôlés automatiquement à chaque pull request.</p>
+      </div>
+      <div>
+        <h3 class="flex items-center gap-2 font-semibold mb-2"><span class="material-symbols-outlined text-primary" aria-hidden="true">rate_review</span>Relu par un mainteneur</h3>
+        <p class="text-sm text-on-surface-variant">Aucune fiche n'est publiée sans approbation humaine.</p>
+      </div>
+      <div>
+        <h3 class="flex items-center gap-2 font-semibold mb-2"><span class="material-symbols-outlined text-primary" aria-hidden="true">lock</span>Permissions déclarées</h3>
+        <p class="text-sm text-on-surface-variant">Chaque fiche indique les fichiers, le réseau et les commandes utilisés.</p>
+      </div>
+    </div>
+  </section>
+</Base>
