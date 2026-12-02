@@ -1,0 +1,84 @@
+# Génère le site AgentBazaar à partir des contributions du dépôt et le publie.
+#
+# - Sur une pull request : génération seule. Elle valide les contributions
+#   (le build échoue si une fiche est invalide) sans rien publier.
+# - Sur un push dans main : génération puis publication du dossier dist/
+#   dans la branche gh-pages, servie par GitHub Pages.
+name: Génération et publication du site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # lancement manuel depuis l'onglet Actions
+
+# Une seule publication à la fois ; une publication en cours n'est pas annulée.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Génération du site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v7
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Génération du site (valide aussi les contributions)
+        run: npm run build
+
+      - name: Résumé
+        run: |
+          {
+            echo "### Site généré"
+            echo ""
+            echo "- Fiches produit publiées : $(find dist/produits -name index.html | wc -l)"
+            echo "- Pages générées : $(find dist -name '*.html' | wc -l)"
+            echo "- Taille : $(du -sh dist | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sauvegarde du site généré
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          include-hidden-files: true # conserve .nojekyll
+          retention-days: 7
+
+  deploy:
+    name: Publication dans la branche gh-pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pousser sur la branche gh-pages
+    steps:
+      - name: Récupération du site généré
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      - name: Publication
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          full_commit_message: "deploy: site généré depuis ${{ github.sha }}"

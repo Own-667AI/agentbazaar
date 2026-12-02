@@ -111,7 +111,7 @@ La génération **valide chaque contribution** et **échoue** si l'une d'elles e
 
 Les fiches de `listings/_exemple/` sont des produits fictifs servant de modèles ; le site les affiche avec un badge « exemple ».
 
-**Tester en local** (Node.js 22 ou plus) :
+**Tester en local** (Node.js 22.23 ou plus) :
 
 ```bash
 npm ci            # installer les dépendances
