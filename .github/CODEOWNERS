@@ -1,0 +1,12 @@
+# Fichiers dont la modification demande la relecture d'un mainteneur
+# (README > Modération, option 6). Les dossiers des vendeurs (listings/<pseudo>/)
+# sont contrôlés par la pré-modération automatique, qui vérifie l'auteur de la PR.
+
+/data/              @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/.github/           @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/scripts/           @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/src/               @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/skills/            @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/astro.config.mjs   @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/package.json       @Own-667AI @peakthedev-art @mdeguil @chaudettom
+/package-lock.json  @Own-667AI @peakthedev-art @mdeguil @chaudettom

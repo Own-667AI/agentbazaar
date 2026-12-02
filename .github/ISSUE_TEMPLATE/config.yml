@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Signaler une faille de sécurité (privé)
+    url: https://github.com/Own-667AI/agentbazaar/security/advisories/new
+    about: Code malveillant, vol de données, prompt injection active. Ce canal reste privé jusqu'à la correction.
+  - name: Publier un produit
+    url: https://github.com/Own-667AI/agentbazaar#-contribuer
+    about: La publication se fait par pull request, pas par issue.

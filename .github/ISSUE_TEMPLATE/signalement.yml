@@ -1,0 +1,46 @@
+name: Signaler un produit
+description: Lien d'achat cassé, information fausse, arnaque commerciale ou avis abusif sur un produit publié.
+title: "[Signalement] <produit> : <résumé>"
+labels: [signalement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Faille de sécurité ou code malveillant ?** Ne remplissez pas ce formulaire public :
+        utilisez le signalement privé (onglet *Security* → *Report a vulnerability*), pour ne pas
+        guider d'autres attaquants avant la correction.
+  - type: input
+    id: produit
+    attributes:
+      label: Produit concerné
+      description: Chemin du produit, par exemple `_exemple/review-diff`.
+      placeholder: vendeur/produit
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: nature
+    attributes:
+      label: Nature du problème
+      options:
+        - Lien d'achat cassé ou suspect
+        - Information fausse ou obsolète
+        - Le produit ne fonctionne pas comme décrit
+        - Licence non respectée ou copie d'un autre produit
+        - Avis abusif
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce que vous avez constaté
+      description: Étapes pour reproduire, agent utilisé. N'incluez aucun secret ni donnée personnelle.
+    validations:
+      required: true
