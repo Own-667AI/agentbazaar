@@ -4,15 +4,11 @@
 // fait échouer le build : une contribution invalide ne peut pas être publiée.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { REPO_BRANCH, REPO_URL } from '../config';
+import { qualityScore, total, type ScoreLine } from './quality.ts';
 
 export type Listing = CollectionEntry<'listings'>;
 export type Review = CollectionEntry<'reviews'>;
-
-export interface ScoreLine {
-  label: string;
-  points: number;
-  max: number;
-}
+export type { ScoreLine };
 
 export interface CatalogItem {
   entry: Listing;
@@ -32,36 +28,6 @@ const previews = import.meta.glob<string>('/listings/*/*/preview.png', {
   import: 'default',
   query: '?url',
 });
-
-function sections(body: string): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const part of body.split(/^## /m).slice(1)) {
-    const [title, ...rest] = part.split('\n');
-    map.set(title.trim().toLowerCase(), rest.join('\n').trim());
-  }
-  return map;
-}
-
-// Grille : skills/moderate-contribution/references/quality-score.md
-function qualityScore(entry: Listing, reviewCount: number, hasPreview: boolean): ScoreLine[] {
-  const d = entry.data;
-  const s = sections(entry.body ?? '');
-  const description = s.get('description') ?? '';
-  const installation = s.get('installation') ?? '';
-  const changelog = s.get('changelog') ?? '';
-  return [
-    { label: 'Résumé', max: 5, points: d.summary.length <= 160 ? 5 : 0 },
-    { label: 'Description (300 caractères min.)', max: 15, points: description.length >= 300 ? 15 : 0 },
-    { label: 'Installation en étapes numérotées', max: 15, points: /^\s*\d+\./m.test(installation) ? 15 : 0 },
-    { label: 'Permissions requises', max: 15, points: s.has('permissions requises') ? 15 : 0 },
-    { label: 'Changelog de la version actuelle', max: 10, points: changelog.includes(d.version) ? 10 : 0 },
-    { label: 'Aperçu (preview.png)', max: 10, points: hasPreview ? 10 : 0 },
-    { label: 'Dépôt source', max: 10, points: d.repository ? 10 : 0 },
-    { label: 'Licence', max: 5, points: /^[A-Za-z0-9.+-]+$/.test(d.license) ? 5 : 0 },
-    { label: 'Tags', max: 5, points: d.tags.length > 0 ? 5 : 0 },
-    { label: 'Au moins un avis', max: 10, points: reviewCount > 0 ? 10 : 0 },
-  ];
-}
 
 let cache: Promise<CatalogItem[]> | undefined;
 
@@ -104,7 +70,12 @@ async function buildCatalog(): Promise<CatalogItem[]> {
     if (d.status === 'quarantine') continue; // retiré du site, dossier conservé
 
     const previewUrl = previews[`/listings/${entry.id}/preview.png`] ?? null;
-    const scoreLines = qualityScore(entry, own.length, previewUrl !== null);
+    const scoreLines = qualityScore({
+      ...d,
+      body: entry.body ?? '',
+      hasPreview: previewUrl !== null,
+      reviewCount: own.length,
+    });
     const rating = own.length
       ? Math.round((own.reduce((sum, r) => sum + r.data.rating, 0) / own.length) * 10) / 10
       : null;
@@ -115,7 +86,7 @@ async function buildCatalog(): Promise<CatalogItem[]> {
       isExample: folderAuthor.startsWith('_'),
       reviews: own.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
       rating,
-      score: scoreLines.reduce((sum, l) => sum + l.points, 0),
+      score: total(scoreLines),
       scoreLines,
       previewUrl,
       sourceUrl: `${REPO_URL}/tree/${REPO_BRANCH}/listings/${entry.id}/src`,
