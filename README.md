@@ -120,6 +120,33 @@ npm run build     # génération complète dans dist/ (échoue si une contributi
 npm run preview   # servir le contenu de dist/
 ```
 
+### Pipeline CI/CD
+
+Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) prépare l'environnement, génère le site et le place dans la branche **`gh-pages`** du dépôt, qui ne contient que le site généré.
+
+```mermaid
+flowchart LR
+    A[Push sur main<br/>ou pull request] --> B[Récupération du dépôt]
+    B --> C[Node.js 24<br/>+ cache npm]
+    C --> D[npm ci]
+    D --> E[npm run build<br/>validation des contributions]
+    E -- échec --> X[Workflow rouge :<br/>rien n'est publié]
+    E --> F[Artefact « site »<br/>dossier dist/]
+    F -- push sur main uniquement --> G[Commit dans la<br/>branche gh-pages]
+```
+
+| Événement | Génération | Publication |
+|---|---|---|
+| Pull request vers `main` | ✅ valide les contributions proposées | ❌ jamais : le code d'une PR n'est pas encore relu |
+| Push (ou fusion de PR) sur `main` | ✅ | ✅ dans `gh-pages` |
+| Lancement manuel (onglet *Actions*) | ✅ | ✅ |
+
+Choix techniques :
+- **Deux jobs séparés** : la génération ne dispose que des droits de lecture ; seul le job de publication peut écrire dans le dépôt (`contents: write`), et uniquement depuis `main`.
+- **Artefact** : le site généré est conservé 7 jours dans l'onglet *Actions*, téléchargeable pour vérifier le résultat d'une PR.
+- **Historique** : chaque publication est un commit de `gh-pages` dont le message indique le commit source (`deploy: site généré depuis <sha>`), ce qui permet de retrouver quelle version du dépôt est en ligne.
+- **`.nojekyll`** : sans ce fichier, GitHub Pages traite le site avec Jekyll, qui ignore les dossiers commençant par `_` (comme `produits/_exemple/`).
+
 ## 📁 Structure d'une fiche produit
 
 ```
