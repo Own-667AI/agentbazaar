@@ -1,0 +1,125 @@
+# Pré-modération automatique de chaque pull request (README > Modération).
+#
+# Sécurité : l'événement `pull_request_target` s'exécute avec le code de main
+# et un jeton capable de commenter et d'étiqueter, y compris pour les PR venant
+# de forks. Le contenu de la PR est donc uniquement LU : il est copié dans pr/,
+# jamais installé ni exécuté. Seuls des outils de main l'analysent.
+name: Pré-modération des contributions
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: moderation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+
+jobs:
+  moderation:
+    name: Pré-modération
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération des outils de modération (branche main)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Récupération du contenu de la PR (lu, jamais exécuté)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installation des dépendances (celles de main)
+        run: npm ci --ignore-scripts
+
+      - name: Contexte de la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json files --jq '.files[].path' > changed.txt
+          echo "OPEN_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --author "$AUTHOR" --state open --json number --jq length)" >> "$GITHUB_ENV"
+          echo "Fichiers modifiés :"; cat changed.txt
+
+      - name: Détection de secrets (gitleaks)
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks dir pr/listings --no-banner --redact --exit-code 0 --report-format json --report-path gitleaks.json
+
+      - name: Analyse de la contribution
+        id: check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          node scripts/moderation/check-pr.ts --root pr --base . --files changed.txt \
+            --author "$AUTHOR" --association "$ASSOCIATION" --open-prs "$OPEN_PRS" \
+            --gitleaks gitleaks.json --out moderation-out
+          cat moderation-out/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commentaire de rapport (mis à jour à chaque push)
+        if: always() && hashFiles('moderation-out/report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("<!-- agentbazaar-moderation -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@moderation-out/report.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file moderation-out/report.md
+          fi
+
+      - name: Labels
+        if: always() && hashFiles('moderation-out/labels.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          managed="nouveau-produit mise-à-jour avis référentiel maintenance skill hook command agent mcp plugin payant nouveau-contributeur sécurité-ok relecture-sécurité alerte-sécurité doublon-possible qualité-insuffisante lien-cassé corrections-demandées à-scinder limite-atteinte"
+          current=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')
+          for l in $managed; do
+            if echo "$current" | grep -qx "$l" && ! grep -qx "$l" moderation-out/labels.txt; then
+              gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "$l"
+            fi
+          done
+          add=$(grep -v '^$' moderation-out/labels.txt | paste -sd, -)
+          [ -n "$add" ] && gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label "$add" || true
+
+      - name: Fermeture si la limite de PR ouvertes est dépassée
+        if: always() && hashFiles('moderation-out/labels.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if grep -qx "limite-atteinte" moderation-out/labels.txt; then
+            gh pr close "$PR" --repo "$GITHUB_REPOSITORY" --comment "Merci @$AUTHOR pour votre enthousiasme ! Pour garder une file de relecture équitable, chaque contributeur peut avoir au maximum **3 PR ouvertes** en même temps. Cette PR est fermée pour l'instant : vous pourrez la rouvrir dès que l'une de vos PR en cours aura été fusionnée ou fermée."
+          fi
+
+      - name: Résultat
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::La pré-modération a trouvé des points bloquants ou à corriger : voir le commentaire de la PR."
+          exit 1
