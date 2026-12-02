@@ -1,0 +1,33 @@
+# Nettoyage des PR abandonnées (README > Modération, option 18).
+# Une PR étiquetée « corrections-demandées » sans activité depuis 30 jours est
+# marquée « inactive », puis fermée 7 jours plus tard. Elle peut être rouverte.
+name: PR inactives
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # tous les jours à 6 h UTC
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  stale:
+    name: Marquage et fermeture des PR inactives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          only-pr-labels: corrections-demandées
+          days-before-pr-stale: 30
+          days-before-pr-close: 7
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+          stale-pr-label: inactive
+          stale-pr-message: >-
+            Cette PR attend des corrections depuis 30 jours. Sans nouvelle activité,
+            elle sera fermée dans 7 jours ; vous pourrez toujours la rouvrir.
+          close-pr-message: >-
+            Cette PR est fermée faute d'activité. Rouvrez-la quand vous voulez
+            reprendre la contribution.

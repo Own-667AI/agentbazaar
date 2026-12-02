@@ -1,0 +1,41 @@
+# Vérification hebdomadaire des liens du catalogue (README > Modération, option 8).
+# En cas de lien cassé (lien d'achat, dépôt source…), une issue est ouverte
+# ou mise à jour pour que les mainteneurs contactent le vendeur.
+name: Vérification des liens
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # chaque lundi à 7 h UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    name: Liens des fiches produit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vérification avec lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --exclude-path listings/_exemple 'listings/**/*.md'
+          output: lychee-report.md
+          fail: false
+
+      - name: Issue en cas de lien cassé
+        if: steps.lychee.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="[Liens] Liens cassés dans le catalogue"
+          id=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$id" ]; then
+            gh issue edit "$id" --repo "$GITHUB_REPOSITORY" --body-file lychee-report.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label lien-cassé --body-file lychee-report.md
+          fi

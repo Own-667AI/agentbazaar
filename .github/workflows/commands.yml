@@ -1,0 +1,77 @@
+# Commandes GitOps de modération (README > Modération, option 17).
+# Un mainteneur (propriétaire ou collaborateur du dépôt) commente une PR avec :
+#   /label <nom>          ajoute un label
+#   /unlabel <nom>        retire un label
+#   /corrections <motif>  demande des corrections (message type + label)
+#   /refuser <motif>      refuse la contribution (message type + fermeture)
+#   /aide                 liste les commandes
+# Le texte du commentaire est passé par variable d'environnement et n'est jamais
+# interprété comme du code.
+name: Commandes de modération
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  command:
+    name: Commande de mainteneur
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exécution de la commande
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.comment.body }}
+          PR: ${{ github.event.issue.number }}
+          PR_AUTHOR: ${{ github.event.issue.user.login }}
+          MAINTAINER: ${{ github.event.comment.user.login }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          line=$(printf '%s' "$BODY" | head -n1 | tr -d '\r')
+          cmd=${line%% *}
+          arg=""
+          [ "$cmd" != "$line" ] && arg=${line#* }
+          repo="$GITHUB_REPOSITORY"
+          react() { gh api -X POST "repos/$repo/issues/comments/$COMMENT_ID/reactions" -f content="$1" > /dev/null; }
+          reply() { gh pr comment "$PR" --repo "$repo" --body "$1"; }
+
+          case "$cmd" in
+            /label)
+              [ -n "$arg" ] && gh pr edit "$PR" --repo "$repo" --add-label "$arg" && react "+1" || react "confused" ;;
+            /unlabel)
+              [ -n "$arg" ] && gh pr edit "$PR" --repo "$repo" --remove-label "$arg" && react "+1" || react "confused" ;;
+            /corrections)
+              motif=${arg:-voir les remarques de la pré-modération ci-dessus}
+              reply "Merci @$PR_AUTHOR pour cette contribution ! Avant de pouvoir la publier, @$MAINTAINER demande la correction suivante :
+
+          > $motif
+
+          Poussez simplement de nouveaux commits sur la même branche : la PR et les vérifications se mettront à jour automatiquement. Le guide complet est dans la section [Contribuer](https://github.com/$repo#-contribuer) du README."
+              gh pr edit "$PR" --repo "$repo" --add-label "corrections-demandées"
+              react "+1" ;;
+            /refuser)
+              if [ -z "$arg" ]; then reply "@$MAINTAINER : indiquez le motif du refus, par exemple \`/refuser copie d'un produit existant\`."; react "confused"; exit 0; fi
+              gh pr edit "$PR" --repo "$repo" --add-label "refusée"
+              gh pr close "$PR" --repo "$repo" --comment "Bonjour @$PR_AUTHOR,
+
+          Nous ne pouvons pas accepter cette contribution, pour la raison suivante :
+
+          > $arg
+
+          Si vous pensez qu'il s'agit d'une erreur ou souhaitez proposer une version corrigée, vous pouvez ouvrir une nouvelle PR en tenant compte de ce point. Merci de votre compréhension."
+              react "+1" ;;
+            /aide)
+              reply "Commandes disponibles pour les mainteneurs : \`/label <nom>\`, \`/unlabel <nom>\`, \`/corrections <motif>\`, \`/refuser <motif>\`, \`/aide\`."
+              react "+1" ;;
+            *)
+              react "confused" ;;
+          esac
