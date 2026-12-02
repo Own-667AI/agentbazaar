@@ -29,3 +29,7 @@
 - id: testing
   label: Tests
   description: Écriture, exécution et analyse de tests.
+
+- id: test-refuser
+  label: Test
+  description: Entrée de test, PR non fusionnée.
