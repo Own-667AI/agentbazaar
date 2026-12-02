@@ -472,6 +472,53 @@ flowchart LR
 3. **Quand le volume augmente** : options 9, 10, 12, 13 et 14.
 4. **En cas d'afflux ou d'abus** : options 4 (renforcée), 11, 15, 17 et 18.
 
+### État d'implémentation
+
+Lors de l'atelier 2, **16 options sur 18 ont été implémentées, entièrement ou en partie**. Les parties non implémentées sont justifiées ci-dessous.
+
+Le cœur du dispositif est le workflow [`moderation.yml`](.github/workflows/moderation.yml), lancé à chaque pull request. Il exécute le script [`scripts/moderation/check-pr.ts`](scripts/moderation/check-pr.ts), puis publie un **rapport en commentaire** de la PR (mis à jour à chaque push), pose les **labels** et fait échouer la vérification « Pré-modération » en cas de point bloquant ou à corriger. Comme cette vérification est obligatoire (option 1), la PR ne peut alors pas être fusionnée.
+
+> **Sécurité du workflow** : pour pouvoir commenter et étiqueter les PR venant de forks, il utilise l'événement `pull_request_target`, qui dispose d'un jeton en écriture. Le contenu de la PR est donc copié dans un dossier séparé et **uniquement lu** par les outils de `main` : aucune dépendance de la PR n'est installée, aucun de ses scripts n'est exécuté. La génération du site (`npm run build`), elle, exécute le code de la PR et tourne donc dans le workflow `deploy.yml` avec l'événement `pull_request`, en lecture seule. Pour une première contribution, GitHub demande en plus à un mainteneur d'autoriser le lancement des workflows.
+
+| # | Option | État | Implémentation |
+|---|---|---|---|
+| 1 | Protection de `main` | ✅ | *Ruleset* « Protection de main » : PR obligatoire, une approbation, revue des *code owners*, approbations annulées en cas de nouveau commit, vérifications « Génération du site » et « Pré-modération » obligatoires, ni suppression ni réécriture de l'historique. Les administrateurs peuvent passer outre (voir ci-dessous). |
+| 2 | Détection de secrets | ✅ | [gitleaks](https://github.com/gitleaks/gitleaks) sur les fichiers de la PR, motifs maison (clés de fournisseurs, clés privées, secrets en dur, fichiers `.env`), *secret scanning* et *push protection* de GitHub activés. |
+| 3 | Analyse statique du code | 🟡 partiel | Règles maison ([`patterns.ts`](scripts/moderation/patterns.ts)) reprises du skill `security-audit` : `curl \| sh`, IP en dur, webhooks, fichiers sensibles, persistance, obscurcissement, binaires, code minifié… |
+| 4 | Prompt injection | 🟡 partiel | Recherche de motifs : caractères invisibles, demandes d'ignorer les consignes, actions cachées, textes visant la modération, commentaires HTML, blocs encodés, homoglyphes. |
+| 5 | Validation du schéma | ✅ | Schéma des *content collections* (le build échoue) + contrôles du script (champs, types, version, référentiels). |
+| 6 | Contrôle de propriété | ✅ | Le script compare l'auteur de la PR aux dossiers modifiés et refuse les avis sur son propre produit ; [`CODEOWNERS`](.github/CODEOWNERS) impose la relecture des fichiers sensibles. |
+| 7 | Permissions déclarées | 🟡 partiel | Accès réseau détecté dans le code mais « aucun accès réseau » déclaré : bloquant ; accès réseau non déclaré : à vérifier. |
+| 8 | Liens d'achat | ✅ | Domaine dans [`data/payment-providers.yml`](data/payment-providers.yml), HTTPS, lien qui répond ; vérification hebdomadaire de tous les liens avec [lychee](https://github.com/lycheeverse/lychee) ([`links.yml`](.github/workflows/links.yml)), qui ouvre une issue en cas de lien cassé. |
+| 9 | Étiquetage automatique | ✅ | 25 labels : type de contribution, type d'extension, payant, verdict de sécurité, doublon, qualité, etc. |
+| 10 | Niveaux de confiance | 🟡 partiel | Label `nouveau-contributeur` et mention « deux approbations attendues » à partir du champ `author_association` de GitHub. |
+| 11 | Doublons et plagiat | ✅ | Empreinte SHA-256 des fichiers de `src/` (copie : bloquant), même nom de produit, description similaire à plus de 60 % (indice de Jaccard). |
+| 12 | Score de qualité | ✅ | Module partagé [`src/lib/quality.ts`](src/lib/quality.ts), affiché sur le site et dans le rapport de PR ; en dessous de 50/100, des corrections sont demandées. |
+| 13 | Pré-revue par une IA | ❌ | Non implémentée (voir ci-dessous) ; le skill [`moderate-contribution`](skills/moderate-contribution/SKILL.md) permet à un mainteneur de la faire avec son propre agent. |
+| 14 | Modération des avis | ✅ | Note de 1 à 5, 50 caractères minimum, version testée présente dans le changelog, liste de mots interdits, liens signalés, compte GitHub de moins de 7 jours signalé. |
+| 15 | Limite de débit | ✅ | Au-delà de 3 PR ouvertes par un contributeur, la PR est étiquetée `limite-atteinte` et fermée avec un message explicatif. |
+| 16 | Signalement et quarantaine | ✅ | Formulaire d'issue « Signaler un produit », signalement privé des failles activé, champ `status: quarantine` qui retire le produit du site au build. |
+| 17 | Commandes GitOps | 🟡 partiel | [`commands.yml`](.github/workflows/commands.yml) : `/label`, `/unlabel`, `/corrections`, `/refuser`, `/aide`, réservées aux mainteneurs. |
+| 18 | PR abandonnées | ✅ | [`stale.yml`](.github/workflows/stale.yml) : PR en attente de corrections marquée « inactive » après 30 jours, fermée 7 jours plus tard. |
+
+**Ce qui n'est pas implémenté, et pourquoi :**
+
+- **Option 13 — pré-revue par une IA** : elle demande une clé d'API payante (coût à chaque PR, sans budget pour un projet étudiant) stockée en secret du dépôt. Or un secret accessible à un workflow qui lit le contenu de PR externes est exactement la cible d'une prompt injection : un contributeur malveillant pourrait tenter de faire fuiter la clé ou de manipuler le verdict. Le risque et le coût ne sont pas justifiés à notre volume, et la procédure existe déjà sous forme de skill utilisable manuellement par un mainteneur.
+- **Option 3 — Semgrep, ShellCheck et exécution en bac à sable** : nos règles maison couvrent les motifs dangereux identifiés ; Semgrep et ShellCheck visent surtout la qualité du code et produiraient beaucoup de bruit sur des scripts courts. Exécuter les extensions dans un conteneur isolé n'est pas réaliste ici : chaque type d'extension dépend d'un agent différent pour fonctionner.
+- **Option 4 — classification par un modèle de langage** : mêmes raisons que l'option 13 (coût, clé d'API exposée). La détection par motifs ne repère que les formulations connues : une injection reformulée passera, d'où la relecture humaine obligatoire.
+- **Option 7 — comparaison complète des permissions** : seul l'accès réseau est comparé automatiquement. Déduire de façon fiable les fichiers lus ou écrits d'un script demanderait une analyse du code bien plus poussée, avec beaucoup de faux positifs.
+- **Option 10 — nombre d'approbations selon le contributeur** : les *rulesets* de GitHub imposent le même nombre d'approbations pour tout le monde. Exiger deux approbations pour les seuls nouveaux contributeurs nécessiterait une vérification personnalisée relancée à chaque revue ; nous nous limitons au label et à la consigne. Le fichier `data/sellers.yml` de vendeurs vérifiés n'est pas créé tant que le catalogue ne compte pas de vrais vendeurs.
+- **Option 17 — `/approve`, `/quarantine` et `/feature`** : une approbation donnée par le robot des GitHub Actions ne compte pas comme une revue de mainteneur, et elle contournerait le principe même de la relecture humaine. La quarantaine et la mise en avant modifient une fiche : elles passent par une PR, comme toute modification.
+- **Exception de l'option 1** : les administrateurs du dépôt peuvent contourner la protection de `main`, ce qui permet de maintenir le site et la documentation sans PR pendant le projet. Pour une mise en production réelle, cette exception serait retirée.
+
+**Testé le 02/12/2026** sur une [PR de démonstration](https://github.com/Own-667AI/agentbazaar/pull/1) contenant un hook piégé (`curl … | sh`, accès réseau non déclaré) :
+1. le rapport a signalé deux points bloquants, posé les labels `alerte-sécurité`, `hook` et `nouveau-produit`, et GitHub a bloqué la fusion ;
+2. après correction, le même commentaire est passé au vert et le label est devenu `sécurité-ok` ;
+3. les commandes `/label` et `/aide` ont été exécutées ;
+4. la PR a été fermée sans fusion.
+
+Le script a aussi été testé en local sur une contribution piégée (12 points bloquants détectés) et sur une contribution propre (aucune alerte).
+
 ## 🤖 Skills pour agents IA
 
 Pour qu'une IA puisse contribuer ou modérer à la place d'un humain, AgentBazaar maintient ses propres **skills** dans le dossier [`skills/`](skills/). Chaque skill est un dossier contenant un `SKILL.md` (au format standard des [Agent Skills](https://agentskills.io) : en-tête YAML `name` + `description`, puis la procédure) et les documents nécessaires à sa mise en œuvre. Ils traduisent en procédures exécutables les sections [Contribuer](#-contribuer) et [Modération](#️-modération-des-contributions) ci-dessus.
@@ -532,7 +579,7 @@ Description, compatibilité, configuration, onglets Permissions & Sécurité / C
 - [x] Étape 1 — Génération du site avec Astro, testée en local
 - [x] Étape 2 — Workflow GitHub Actions : génération puis publication dans la branche `gh-pages`
 - [x] Étape 3 — GitHub Pages activé sur la branche `gh-pages`
-- [ ] Étape 4 — Pré-traitement des contributions
+- [x] Étape 4 — Pré-traitement des contributions (16 options sur 18, voir [État d'implémentation](#état-dimplémentation))
 - [ ] Étape 5 — Présentation orale (17/12)
 
 ## 🙌 Crédits
