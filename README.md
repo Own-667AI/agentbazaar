@@ -2,6 +2,10 @@
 
 > La marketplace communautaire des extensions pour agents IA de code : skills, hooks, commandes, agents, serveurs MCP et plugins.
 
+[![Génération et publication du site](https://github.com/Own-667AI/agentbazaar/actions/workflows/deploy.yml/badge.svg)](https://github.com/Own-667AI/agentbazaar/actions/workflows/deploy.yml)
+
+🌐 **Site en ligne : [own-667ai.github.io/agentbazaar](https://own-667ai.github.io/agentbazaar/)**, régénéré automatiquement à chaque modification de `main`.
+
 AgentBazaar est un site **100 % statique** sur lequel les développeurs publient, partagent et vendent les briques qu'ils ont créées pour leurs agents IA (Claude Code, Cursor, Codex, GitHub Copilot…). Toutes les contributions passent par **Git** : une fiche produit est un dossier dans ce dépôt, proposée par *pull request*, vérifiée par l'intégration continue puis publiée automatiquement.
 
 ---
@@ -145,6 +149,7 @@ Choix techniques :
 - **Deux jobs séparés** : la génération ne dispose que des droits de lecture ; seul le job de publication peut écrire dans le dépôt (`contents: write`), et uniquement depuis `main`.
 - **Artefact** : le site généré est conservé 7 jours dans l'onglet *Actions*, téléchargeable pour vérifier le résultat d'une PR.
 - **Historique** : chaque publication est un commit de `gh-pages` dont le message indique le commit source (`deploy: site généré depuis <sha>`), ce qui permet de retrouver quelle version du dépôt est en ligne.
+- **GitHub Pages** : activé sur la branche `gh-pages` (dossier racine) ; chaque nouveau commit de cette branche met le site à jour sur [own-667ai.github.io/agentbazaar](https://own-667ai.github.io/agentbazaar/). Les URL internes sont préfixées par `/agentbazaar` grâce à l'option `base` d'[`astro.config.mjs`](astro.config.mjs).
 - **`.nojekyll`** : sans ce fichier, GitHub Pages traite le site avec Jekyll, qui ignore les dossiers commençant par `_` (comme `produits/_exemple/`).
 
 ## 📁 Structure d'une fiche produit
@@ -514,11 +519,21 @@ Description, compatibilité, configuration, onglets Permissions & Sécurité / C
 
 ## 🗺️ Feuille de route
 
+**Atelier 1 — Contributions communautaires**
+
 - [x] Étape 1 — Objectif du site
 - [x] Étape 2 — Dépôt, concept et maquette
 - [x] Étape 3 — Processus de contribution (Git, PR, référentiels, avis)
 - [x] Étape 4 — Modération des contributions
 - [x] Étape 5 — Skills de contribution et de modération (`skills/`)
+
+**Atelier 2 — Implémentation du pipeline**
+
+- [x] Étape 1 — Génération du site avec Astro, testée en local
+- [x] Étape 2 — Workflow GitHub Actions : génération puis publication dans la branche `gh-pages`
+- [x] Étape 3 — GitHub Pages activé sur la branche `gh-pages`
+- [ ] Étape 4 — Pré-traitement des contributions
+- [ ] Étape 5 — Présentation orale (17/12)
 
 ## 🙌 Crédits
 
